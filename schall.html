@@ -244,7 +244,7 @@ function sendFig() {
 const sendHit = p => p.y > 500 ? 's' : p.x < 215 ? 'q' : p.x < 930 ? 'l' : 'o';
 
 // ---------- Folie 5: Versuche ----------
-const VZ = [[90, 'Arbeitet zu zweit.'], [190, 'Blatt: Aufgaben 1 bis 4'], [290, 'Danach Lineal und Gummiband weglegen.']];
+const VZ = [[90, 'Versuche vorne am Pult'], [190, 'Schaut und hört genau hin.'], [290, 'Kreist auf dem Blatt ein: Aufgaben 1 bis 4']];
 function versuchFig() {
   return VZ.map(([y, str], i) => vis('v' + (i + 1)) ? tt(W / 2, y, str, 'tmh', 52) : '').join('');
 }
@@ -325,7 +325,7 @@ const merkHit = p => p.y > 515 ? 'auf' : p.y < 110 ? null : 'm' + (p.y < 235 ? 1
 
 const STEPS = [
   { t: 'Wie entsteht Schall?', txt: 'Lege die Finger an den Hals und summe.', vb: [W, 560], seq: 1, parts: ['mm', 's1', 's2'], hit: p => p.y > 497 ? 's2' : p.y > 442 ? 's1' : 'mm', fig: summenFig },
-  { t: 'Das Lineal an der Tischkante', txt: 'Drücke das Ende nach unten und lass los.', vb: [W, 560], seq: 1, parts: ['los', 's1', 's2'], hit: p => p.y > 497 ? 's2' : p.y > 440 ? 's1' : 'los', fig: linealFig },
+  { t: 'Das Lineal an der Tischkante', txt: 'Das Ende nach unten drücken und loslassen.', vb: [W, 560], seq: 1, parts: ['los', 's1', 's2'], hit: p => p.y > 497 ? 's2' : p.y > 440 ? 's1' : 'los', fig: linealFig },
   { t: 'Was schwingt hier?', vb: [W, 600], seq: 1, parts: ['g', 'tr', 'ls', 's1', 's2'], hit: quellenHit, fig: quellenFig },
   { t: 'Von der Schallquelle zum Ohr', vb: [W, 560], seq: 1, parts: ['q', 'l', 'o', 's'], hit: sendHit, fig: sendFig },
   { t: 'Versuche', vb: [W, 340], seq: 1, parts: ['v1', 'v2', 'v3'], hit: versuchHit, fig: versuchFig },
