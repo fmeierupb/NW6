@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NW 6">
+<meta name="theme-color" content="#0f766e">
+<title>NW 6</title>
+<style>
+:root{--bg:#fbfaf6;--fg:#161a22;--line:#d9d7cf;--card:#fff;--c1:#2563eb;--mut:#7d8596}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12151b;--fg:#f0f2f6;--line:#343b48;--card:#1f242d;--c1:#5b9bff;--mut:#8b93a5}}
+:root[data-theme=dark]{--bg:#12151b;--fg:#f0f2f6;--line:#343b48;--card:#1f242d;--c1:#5b9bff;--mut:#8b93a5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{max-width:760px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+h1{font-size:clamp(28px,4vw,44px);margin:0 0 20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+h2{font-size:clamp(19px,2.4vw,26px);margin:0 0 12px}
+.row{display:flex;gap:10px}
+a{flex:1;text-align:center;border:1px solid var(--line);border-radius:12px;padding:14px 10px;color:inherit;text-decoration:none;font-size:clamp(17px,2.1vw,22px);font-weight:600}
+a.go{background:var(--c1);border-color:var(--c1);color:#fff}
+#fs svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em}
+#fs .fo,html.fs #fs .fi{display:none}
+html.fs #fs .fo{display:inline}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px}
+.top h1{margin:0}
+#fs{font:inherit;font-size:clamp(20px,2.4vw,26px);color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.fassung{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px;font-size:13px;color:var(--mut)}
+.fassung button{font:inherit;font-size:14px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+.fassung button:disabled{opacity:.5}
+#theme{font:inherit;font-size:clamp(20px,2.4vw,26px);color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+#theme svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em}
+#theme .moon,html.dunkel #theme .sun{display:none}
+html.dunkel #theme .moon{display:inline}
+.top .knoepfe{display:flex;gap:10px}
+</style>
+</head>
+<body>
+<div class="top"><h1>NW 6</h1><div class="knoepfe"><button id="theme" type="button" aria-label="Hell oder dunkel" title="Hell oder dunkel"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.7M12 18.8v2.7M2.5 12h2.7M18.8 12h2.7M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M5.3 18.7l1.9-1.9M16.8 7.2l1.9-1.9"/></g><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button id="fs" aria-label="Vollbild" title="Vollbild (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fo" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div>
+<section><h2>Wie entsteht Schall?</h2><div class="row"><a class="go" href="schall.html">Einführung</a><a href="ab.html?n=ab-schall">Blatt</a></div></section>
+<div class="fassung"><span>Fassung <span id="stand">10.12.2026 17:03</span></span><button id="aktualisieren" type="button">Neueste Fassung laden</button><span id="fassung-status"></span></div>
+<script>
+// Vollbild: Knopf oder Taste F. Nach einem Seitenwechsel holt der erste Tipp das Vollbild zurück.
+(() => {
+  const d = document, el = d.documentElement, b = d.getElementById('fs');
+  if (!b) return;
+  // Als App vom Home-Bildschirm gibt es keine Browserleisten. Vollbild brächte dort nur das X oben links.
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (app || !(d.fullscreenEnabled || d.webkitFullscreenEnabled)) { b.hidden = true; return; }
+  const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const want = v => { try { if (v === undefined) return sessionStorage.getItem('fs') === '1'; sessionStorage.setItem('fs', v ? '1' : '0'); } catch (e) { return false; } };
+  const call = (o, f) => { if (!f) return; try { const p = f.call(o); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+  const enter = () => call(el, el.requestFullscreen || el.webkitRequestFullscreen);
+  const exit = () => call(d, d.exitFullscreen || d.webkitExitFullscreen);
+  const toggle = () => { if (on()) { want(false); exit(); } else { want(true); enter(); } };
+  let leaving = false;
+  const sync = () => {
+    const f = on(); el.classList.toggle('fs', f); if (!f) el.classList.remove('wide');
+    b.setAttribute('aria-pressed', f); b.title = f ? 'Vollbild beenden (F)' : 'Vollbild (F)';
+  };
+  const change = () => { sync(); if (!on() && !leaving) want(false); };   // mit X oder Esc beendet
+  b.addEventListener('click', toggle);
+  d.addEventListener('fullscreenchange', change);
+  d.addEventListener('webkitfullscreenchange', change);
+  d.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (a) { if (!a.hasAttribute('download')) leaving = true; return; }
+    if (!b.contains(e.target) && !on() && want()) enter();
+  }, true);
+  d.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggle(); }
+    else if (e.key !== 'Escape' && !on() && want()) enter();
+  });
+  addEventListener('pagehide', () => { leaving = true; });
+  addEventListener('pageshow', () => { leaving = false; sync(); });
+  sync();
+})();
+// Neueste Fassung laden: Service Worker prüfen, neue Fassung vollständig in den Speicher holen, dann neu laden.
+(() => {
+  const $ = id => document.getElementById(id), STAND = $('stand').textContent.trim(), st = $('fassung-status');
+  $('aktualisieren').addEventListener('click', async () => {
+    if (!navigator.onLine) { st.textContent = 'Kein Netz. Es bleibt bei dieser Fassung.'; return; }
+    st.textContent = 'Lade …'; $('aktualisieren').disabled = true;
+    try { sessionStorage.setItem('nw6-vorher', STAND); } catch (e) {}
+    try {
+      const reg = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration();
+      if (reg) {
+        await reg.update();
+        const w = reg.installing || reg.waiting;
+        if (w) await new Promise(ok => {
+          const t = setTimeout(ok, 30000);
+          w.addEventListener('statechange', () => { if (w.state === 'activated' || w.state === 'redundant') { clearTimeout(t); ok(); } });
+        });
+      }
+    } catch (e) {}
+    location.reload();
+  });
+  try {
+    const vorher = sessionStorage.getItem('nw6-vorher');
+    if (vorher) { sessionStorage.removeItem('nw6-vorher'); st.textContent = vorher === STAND ? 'Keine neuere Fassung gefunden.' : 'Neue Fassung geladen.'; }
+  } catch (e) {}
+})();
+// App vom Home-Bildschirm: Sie hat keine Zurück-Taste. Links führen deshalb nur zu eigenen Seiten, und die haben alle einen Weg zum Menü.
+if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]'); if (!a) return;
+  const u = new URL(a.href);
+  if (a.hasAttribute('download') || u.origin !== location.origin || !/(\/|\.html)$/.test(u.pathname)) e.preventDefault();
+}, true);
+// Offline: Nach dem ersten Aufruf liegen alle Stunden im Speicher.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<script>
+(function () {
+  // Hell/Dunkel: Wahl gilt für alle Seiten (localStorage), ohne Wahl folgt die Seite dem System.
+  const el = document.documentElement, b = document.getElementById('theme');
+  const sys = matchMedia('(prefers-color-scheme: dark)');
+  const get = () => { try { return localStorage.getItem('theme'); } catch (e) { return null; } };
+  const dark = () => (get() ? get() === 'dark' : sys.matches);
+  const show = () => el.classList.toggle('dunkel', dark());
+  b.addEventListener('click', () => {
+    const t = dark() ? 'light' : 'dark';
+    try { localStorage.setItem('theme', t); } catch (e) {}
+    el.dataset.theme = t; show();
+  });
+  sys.addEventListener('change', show); show();
+})();
+</script>
+</body>
+</html>

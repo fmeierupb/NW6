@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NW 6">
+<meta name="theme-color" content="#0f766e">
+<title>Wie entsteht Schall?</title>
+<style>
+:root{--bg:#fbfaf6;--fg:#161a22;--mut:#9aa0ad;--line:#d9d7cf;--c1:#2563eb;--c2:#d96a00;--c3:#12a150;--cr:#d81e1e;--btn:#fff;--head:#eef3ee;--ts:#565d6b;--tisch:#dcc6a4;--lin:#f3d35c;--korp:#e2b97f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12151b;--fg:#f0f2f6;--mut:#7d8596;--line:#343b48;--c1:#5b9bff;--c2:#ffad33;--c3:#3ddc84;--cr:#ff5c5c;--btn:#1f242d;--head:#1c2a22;--ts:#aab1bf;--tisch:#6b5843;--lin:#c9a52c;--korp:#8a6a3e}}
+:root[data-theme=dark]{--bg:#12151b;--fg:#f0f2f6;--mut:#7d8596;--line:#343b48;--c1:#5b9bff;--c2:#ffad33;--c3:#3ddc84;--cr:#ff5c5c;--btn:#1f242d;--head:#1c2a22;--ts:#aab1bf;--tisch:#6b5843;--lin:#c9a52c;--korp:#8a6a3e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;padding:12px 16px calc(12px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+h1{margin:0;font-size:clamp(26px,4.2vw,52px);line-height:1.15;min-height:1.2em}
+#fig{flex:1;min-height:0;width:100%;touch-action:none}
+#txt{font-size:clamp(20px,3vw,38px);min-height:1.4em;text-align:center}
+#eq{font-size:clamp(24px,4.1vw,50px);font-weight:700;min-height:1.4em;text-align:center;line-height:1.35}
+#txt:empty,#eq:empty{min-height:0}
+footer{display:flex;gap:10px;align-items:center;margin-top:10px}
+#extras{display:flex;gap:10px;margin:0 auto}
+button{font:inherit;font-size:clamp(16px,2vw,24px);color:inherit;background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:12px 18px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.3}
+#menu{font:inherit;font-size:clamp(16px,2vw,24px);color:inherit;background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:12px 18px;text-decoration:none}
+#fs svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em}
+#fs .fo,html.fs #fs .fi{display:none}
+html.fs #fs .fo{display:inline}
+#cnt{color:var(--mut);font-size:clamp(14px,1.6vw,20px);min-width:3.5em;text-align:center}
+#next{background:var(--c1);border-color:var(--c1);color:#fff;font-weight:700;margin-left:auto}
+footer{flex-wrap:wrap;row-gap:8px}
+#extras{flex-wrap:wrap;justify-content:center}
+#extras:empty{display:none}
+/* Handy hochkant: Zusatzknöpfe in eine eigene Zeile, Zurück nur als Pfeil. Was trotzdem nicht passt, bricht um, statt aus dem Bild zu rutschen. */
+@media (max-width:700px){#extras{order:9;flex-basis:100%;margin:0}#next{margin-left:auto}footer{gap:8px}button,#menu{padding:10px 12px}#cnt{min-width:0}}
+@media (max-width:420px){#prev .lbl{display:none}}
+svg .tx{fill:var(--fg);font:700 30px system-ui,sans-serif}
+svg .tm{fill:var(--fg);font:600 22px system-ui,sans-serif}
+svg .tmh{fill:var(--fg);font:700 22px system-ui,sans-serif}
+svg .ts{fill:var(--ts);font:600 24px system-ui,sans-serif}
+svg .tq{fill:var(--mut);font:600 30px system-ui,sans-serif}
+/* Orange: Stärke der Schwingung (laut, leise) und alles, was schwingt. Blau: Schnelligkeit (hoch, tief) und die Luft. */
+svg .ko{fill:var(--c2)}
+svg .kb{fill:var(--c1)}
+svg .fig{fill:var(--ts)}
+svg .halo{stroke:var(--bg);fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .arm{stroke:var(--ts);fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .aug{fill:var(--bg)}
+svg .mund{stroke:var(--bg);stroke-width:5;stroke-linecap:round}
+svg .tisch{fill:var(--tisch);stroke:var(--fg);stroke-width:3}
+svg .lin{fill:var(--lin);stroke:var(--fg);stroke-width:3}
+svg .geist{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:8 6;opacity:.45}
+svg .korp{fill:var(--korp);stroke:var(--fg);stroke-width:3}
+svg .korpf{fill:var(--korp)}
+svg .rand{fill:none;stroke:var(--fg);stroke-width:3}
+svg .loch{fill:var(--fg);opacity:.75}
+svg .sai{stroke:var(--fg);stroke-width:2;fill:none}
+svg .sai.an{stroke:var(--c2);stroke-width:3.5}
+svg .fell{fill:var(--bg);stroke:var(--fg);stroke-width:3}
+svg .fell.an{fill:var(--c2);fill-opacity:.35;stroke:var(--c2);stroke-width:4}
+svg .stock{stroke:var(--ts);stroke-width:10;stroke-linecap:round}
+svg .box{fill:var(--ts)}
+svg .mem{fill:var(--bg);stroke:var(--fg);stroke-width:3}
+svg .mem.an{fill:var(--c2);fill-opacity:.35;stroke:var(--c2);stroke-width:4}
+svg .welle{stroke:var(--c2);stroke-width:5;fill:none;stroke-linecap:round}
+svg .luft{fill:var(--c1)}
+svg .ohr{stroke:var(--bg);stroke-width:6;fill:none;stroke-linecap:round}
+svg .ohr.an{stroke:var(--c2);stroke-width:8}
+svg .band{stroke:var(--c2);stroke-width:6;fill:none;stroke-linecap:round}
+svg .merkbox{fill:rgba(18,161,80,.08);stroke:var(--c3);stroke-width:3}
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<svg id="fig" viewBox="0 0 1200 560" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="txt"></div>
+<div id="eq"></div>
+<footer>
+  <a id="menu" href="./">Menü</a><button id="fs" aria-label="Vollbild" title="Vollbild (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fo" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="prev" aria-label="Zurück">‹<span class="lbl"> Zurück</span></button><span id="cnt"></span>
+  <div id="extras"></div>
+  <button id="next">Weiter ›</button>
+</footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const W = 1200;
+// Text mit eigener Schriftgröße. str darf tspans enthalten.
+const tt = (x, y, str, cls, fs, anchor = 'middle') => `<text class="${cls}" style="font-size:${fs}px" x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="central">${str}</text>`;
+// Teile [Text, Farbe]: Farbe ko (orange) oder kb (blau), ohne Farbe schwarz
+const bunt = teile => typeof teile === 'string' ? teile : teile.map(([t, k]) => k ? `<tspan class="${k}">${t}</tspan>` : t).join('');
+const satz = (y, teile, F = 38, x = W / 2, a = 'middle') => tt(x, y, bunt(teile), 'tmh', F, a);
+const f1 = v => (+v).toFixed(1);
+// Gleichmäßiges Hin und Her wie eine echte Schwingung: zwischen a und b, langsam an den Umkehrpunkten
+const SIN = 'calcMode="spline" keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" repeatCount="indefinite"';
+const hinher = (attr, a, b, T) => `<animate attributeName="${attr}" values="${a};${b};${a}" dur="${T}s" ${SIN}/>`;
+const dreh = (w, px, py, T) => `<animateTransform attributeName="transform" type="rotate" values="${-w} ${px} ${py};${w} ${px} ${py};${-w} ${px} ${py}" dur="${T}s" ${SIN}/>`;
+const schieb = (dx, dy, T, begin = 0) => `<animateTransform attributeName="transform" type="translate" values="${-dx},${-dy};${dx},${dy};${-dx},${-dy}" dur="${T}s" begin="${(begin).toFixed(3)}s" ${SIN}/>`;
+// Bögen, die vom Punkt (x, y) in Richtung dir (Grad) weglaufen, wie Schall, der sich ausbreitet
+function wellen(x, y, dir, n = 3, r0 = 16, dr = 16, an = true) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const r = r0 + i * dr, a1 = (dir - 38) * Math.PI / 180, a2 = (dir + 38) * Math.PI / 180;
+    const p1 = [x + r * Math.cos(a1), y + r * Math.sin(a1)], p2 = [x + r * Math.cos(a2), y + r * Math.sin(a2)];
+    s += `<path class="welle" d="M${f1(p1[0])},${f1(p1[1])} A${r} ${r} 0 0 1 ${f1(p2[0])},${f1(p2[1])}">` +
+      (an ? `<animate attributeName="opacity" values="1;0.15;1" dur="0.6s" begin="${(-0.6 + i * 0.2).toFixed(2)}s" repeatCount="indefinite"/>` : '') + `</path>`;
+  }
+  return s;
+}
+// Kleiner Hinweis oben rechts, dass die Bewegung verlangsamt ist
+const zeitlupe = (x = W - 20, y = 18) => tt(x, y, 'Zeitlupe', 'ts', 24, 'end');
+
+// ---------- Hand und Lineal ----------
+// Hand liegt flach auf dem Lineal, Finger zur Tischkante. x Mitte der Hand, y Oberkante des Lineals.
+function hand(x, y) {
+  // Unterarm kommt flach von links oben, Handfläche liegt auf, die Finger zeigen zur Tischkante.
+  const d = `M${x - 40},${y} L${x + 72},${y} Q${x + 86},${y} ${x + 86},${y - 10} Q${x + 86},${y - 22} ${x + 72},${y - 23} L${x + 20},${y - 29} ` +
+    `Q${x - 8},${y - 46} ${x - 40},${y - 48} L${x - 150},${y - 104} L${x - 166},${y - 66} L${x - 62},${y - 20} Q${x - 56},${y} ${x - 40},${y} Z`;
+  // Fugen zwischen den Fingern und der Daumen in Hintergrundfarbe
+  const fuge = `M${x + 30},${y - 9} L${x + 80},${y - 9} M${x + 26},${y - 18} L${x + 76},${y - 18}`;
+  const daumen = `M${x - 26},${y - 30} Q${x + 4},${y - 30} ${x + 30},${y - 2}`;
+  return `<path class="halo" stroke-width="6" d="${d}"/><path class="fig" d="${d}"/>` +
+    `<path class="halo" stroke-width="2.5" d="${fuge}"/><path class="halo" stroke-width="3" d="${daumen}"/>`;
+}
+// Tisch mit Lineal. x0 Tischkante, y0 Oberkante der Tischplatte, ue Überstand, w Ausschlag in Grad, T Dauer einer Schwingung in s (0: ruht)
+// o.L Tischbreite nach links, o.auf Teil des Lineals auf dem Tisch, o.bein Höhe des Tischbeins
+function lineal(x0, y0, ue, w, T, o = {}) {
+  const L = o.L ?? 330, auf = o.auf ?? 190, bein = o.bein ?? 140, d = 12, py = y0 - d / 2;
+  let s = `<rect class="tisch" x="${x0 - 70}" y="${y0 + 30}" width="28" height="${bein}"/><rect class="tisch" x="${x0 - L}" y="${y0}" width="${L}" height="32"/>`;
+  const arm = `<rect class="lin" x="${x0 - 6}" y="${y0 - d}" width="${ue + 6}" height="${d}" rx="2"/>`;
+  if (T) {
+    s += [-w, w].map(a => `<rect class="geist" x="${x0}" y="${y0 - d}" width="${ue}" height="${d}" transform="rotate(${a} ${x0} ${py})"/>`).join('');
+    s += `<g>${arm}${dreh(w, x0, py, T)}</g>`;
+  } else s += arm;
+  s += `<rect class="lin" x="${x0 - auf}" y="${y0 - d}" width="${auf}" height="${d}" rx="2"/>`;
+  return s + hand(x0 - auf / 2 - 6, y0 - d);
+}
+
+// ---------- Folie 1: Summen ----------
+function summenFig() {
+  const c = 600, an = vis('mm');
+  let s = `<path class="fig" d="M${c - 175},430 L${c - 160},320 Q${c - 140},262 ${c - 60},250 L${c + 60},250 Q${c + 140},262 ${c + 160},320 L${c + 175},430 Z"/>`;
+  s += `<rect class="fig" x="${c - 32}" y="160" width="64" height="100"/><circle class="fig" cx="${c}" cy="104" r="72"/>`;
+  s += `<circle class="aug" cx="${c - 25}" cy="92" r="7"/><circle class="aug" cx="${c + 25}" cy="92" r="7"/><line class="mund" x1="${c - 18}" y1="138" x2="${c + 18}" y2="138"/>`;
+  // Arm von unten links, Fingerspitzen am Hals
+  const arm = `M${c - 128},432 L${c - 92},318 L${c - 40},224`;
+  s += `<path class="halo" stroke-width="40" d="${arm}"/><path class="arm" stroke-width="28" d="${arm}"/>`;
+  if (an) s += tt(c + 100, 128, 'Mmmm …', 'ko', 48, 'start') + wellen(c + 40, 205, 0, 3) + wellen(c - 40, 192, 180, 2, 22);
+  if (vis('s1')) s += satz(470, 'Der Hals zittert.');
+  if (vis('s2')) s += satz(525, [['Im Hals '], ['schwingen', 'ko'], [' die Stimmlippen.']]);
+  return s;
+}
+
+// ---------- Folie 2: Lineal an der Tischkante ----------
+function linealFig() {
+  const an = vis('los');
+  let s = lineal(640, 250, 440, 13, an ? 0.5 : 0, { L: 470 });
+  if (an) s += zeitlupe();
+  if (vis('s1')) s += satz(470, 'Das Lineal bewegt sich schnell auf und ab.');
+  if (vis('s2')) s += satz(525, [['Diese Bewegung heißt '], ['Schwingung', 'ko'], ['.']]);
+  return s;
+}
+
+// ---------- Folie 3: Gitarre, Trommel, Lautsprecher ----------
+function gitarre(cx, an) {
+  let s = `<rect class="korp" x="${cx - 13}" y="16" width="26" height="150"/><rect class="korp" x="${cx - 20}" y="0" width="40" height="34" rx="6"/>`;
+  s += `<circle class="korp" cx="${cx}" cy="186" r="56"/><circle class="korp" cx="${cx}" cy="282" r="76"/>`;
+  s += `<circle class="korpf" cx="${cx}" cy="186" r="53"/><circle class="korpf" cx="${cx}" cy="282" r="73"/>`;
+  s += `<circle class="loch" cx="${cx}" cy="214" r="22"/><rect class="tisch" x="${cx - 26}" y="300" width="52" height="10"/>`;
+  [-9, -3, 3, 9].forEach((dx, i) => {
+    const x = cx + dx, d = k => `M${x},18 Q${x + k},160 ${x},302`;
+    s += an ? `<path class="sai an" d="${d(0)}"><animate attributeName="d" values="${d(-5)};${d(5)};${d(-5)}" dur="${0.12 + i * 0.02}s" ${SIN}/></path>` : `<path class="sai" d="${d(0)}"/>`;
+  });
+  return s;
+}
+function trommel(cx, an) {
+  let s = `<line class="stock" x1="${cx - 92}" y1="40" x2="${cx - 22}" y2="134"/><line class="stock" x1="${cx + 96}" y1="34" x2="${cx + 30}" y2="132"/>`;
+  s += `<path class="korp" d="M${cx - 105},176 L${cx - 105},306 A105 30 0 0 0 ${cx + 105},306 L${cx + 105},176 Z"/>`;
+  for (let k = 0; k < 5; k++) { const x = cx - 105 + k * 42; s += `<path class="rand" d="M${x},${k % 2 ? 306 : 200} L${x + 42},${k % 2 ? 200 : 306}" style="stroke-width:2"/>`; }
+  s += `<ellipse class="fell" cx="${cx}" cy="176" rx="105" ry="30"/>`;
+  if (an) s += `<ellipse class="fell an" cx="${cx}" cy="176" rx="105" ry="30">${hinher('ry', 24, 36, 0.14)}</ellipse>` + wellen(cx, 150, -90, 3, 40, 22);
+  return s;
+}
+function lautsprecher(cx, an) {
+  let s = `<rect class="box" x="${cx - 100}" y="46" width="200" height="290" rx="16"/><circle class="mem" cx="${cx}" cy="100" r="26"/><circle class="mem" cx="${cx}" cy="234" r="84"/>`;
+  if (an) s += `<circle class="mem an" cx="${cx}" cy="234" r="78">${hinher('r', 72, 84, 0.12)}</circle>`;
+  return s + `<circle class="box" cx="${cx}" cy="234" r="24"/>`;
+}
+const QX = [200, 600, 1000], QN = ['Gitarre', 'Trommel', 'Lautsprecher'], QT = ['die Saiten', 'das Fell', 'die Membran'], QK = ['g', 'tr', 'ls'];
+function quellenFig() {
+  let s = '';
+  [gitarre, trommel, lautsprecher].forEach((f, i) => {
+    const an = vis(QK[i]);
+    s += f(QX[i], an) + tt(QX[i], 395, QN[i], 'tx', 36);
+    if (an) s += tt(QX[i], 445, QT[i], 'ko', 34) ;
+  });
+  if (QK.some(vis)) s += zeitlupe();
+  if (vis('s1')) s += satz(520, [['Schall entsteht, wenn ein Körper '], ['schwingt', 'ko'], ['.']]);
+  if (vis('s2')) s += satz(574, 'Der Körper heißt Schallquelle.');
+  return s;
+}
+const quellenHit = p => p.y > 547 ? 's2' : p.y > 480 ? 's1' : QK[p.x < 400 ? 0 : p.x < 800 ? 1 : 2];
+
+// ---------- Folie 4: Von der Schallquelle zum Ohr ----------
+// Kopf von der Seite, Gesicht nach links zur Schallquelle
+function kopf(x, y, an) {
+  let s = `<path class="fig" d="M${x + 60},${y + 160} C${x + 92},${y + 90} ${x + 104},${y + 10} ${x + 92},${y - 50} C${x + 76},${y - 122} ${x + 10},${y - 140} ${x - 40},${y - 122} ` +
+    `C${x - 72},${y - 108} ${x - 86},${y - 72} ${x - 84},${y - 38} L${x - 104},${y + 2} L${x - 82},${y + 14} C${x - 86},${y + 38} ${x - 76},${y + 52} ${x - 76},${y + 64} ` +
+    `C${x - 72},${y + 84} ${x - 50},${y + 90} ${x - 38},${y + 84} L${x - 34},${y + 160} Z"/>`;
+  s += `<circle class="aug" cx="${x - 52}" cy="${y - 52}" r="7"/>`;
+  // Ohr: wird orange, sobald es als Schallempfänger aufgedeckt ist
+  const k = an ? 'ohr an' : 'ohr';
+  s += `<path class="${k}" d="M${x + 14},${y - 34} C${x + 46},${y - 50} ${x + 62},${y - 6} ${x + 44},${y + 18} C${x + 34},${y + 32} ${x + 34},${y + 46} ${x + 20},${y + 50}"/>`;
+  return s + `<path class="${k}" style="stroke-width:4" d="M${x + 22},${y - 14} C${x + 38},${y - 18} ${x + 40},${y + 4} ${x + 28},${y + 12}"/>`;
+}
+// Pseudozufall, damit die Luftteilchen bei jedem Zeichnen an derselben Stelle liegen
+const pz = i => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
+function sendFig() {
+  const q = vis('q'), l = vis('l'), o = vis('o'), T = 0.8;
+  // Lautsprecher von der Seite, Membran rechts
+  let s = `<rect class="box" x="40" y="160" width="140" height="220" rx="12"/>`;
+  s += q ? `<g><ellipse class="mem an" cx="180" cy="270" rx="16" ry="78"/><ellipse class="box" cx="180" cy="270" rx="6" ry="22"/>${schieb(5, 0, T, 0)}</g>`
+    : `<ellipse class="mem" cx="180" cy="270" rx="16" ry="78"/><ellipse class="box" cx="180" cy="270" rx="6" ry="22"/>`;
+  // Luftteilchen. Jedes schwingt hin und her, weiter rechts etwas später: So läuft die Schwingung zum Ohr.
+  let i = 0;
+  for (let x = 228; x <= 900; x += 32) for (let y = 160; y <= 380; y += 31) {
+    const px = x + (pz(i) - 0.5) * 6, py = y + (pz(i + 999) - 0.5) * 10; i++;
+    const ph = ((px - 228) / 260) % 1, dot = `<circle class="luft" cx="${f1(px)}" cy="${f1(py)}" r="6"/>`;
+    s += l ? `<g>${dot}${schieb(16, 0, T, ph * T - T)}</g>` : dot;
+  }
+  s += kopf(1060, 270, o);
+  if (q || l) s += zeitlupe();
+  if (q) s += tt(110, 445, 'Schallquelle', 'tx', 34);
+  if (l) s += tt(564, 445, '<tspan class="kb">Luft</tspan>', 'tx', 34);
+  if (o) s += tt(1040, 445, 'Schallempfänger', 'tx', 34);
+  if (vis('s')) s += satz(530, [['Die '], ['Luft', 'kb'], [' leitet den Schall zum Ohr.']]);
+  return s;
+}
+const sendHit = p => p.y > 500 ? 's' : p.x < 215 ? 'q' : p.x < 930 ? 'l' : 'o';
+
+// ---------- Folie 5: Versuche ----------
+const VZ = [[90, 'Arbeitet zu zweit.'], [190, 'Blatt: Aufgaben 1 bis 4'], [290, 'Danach Lineal und Gummiband weglegen.']];
+function versuchFig() {
+  return VZ.map(([y, str], i) => vis('v' + (i + 1)) ? tt(W / 2, y, str, 'tmh', 52) : '').join('');
+}
+const versuchHit = p => 'v' + (p.y < 140 ? 1 : p.y < 240 ? 2 : 3);
+
+// ---------- Folien 6 bis 8: zwei Fälle nebeneinander ----------
+// Unter jedem Bild zwei Zeilen: wie es schwingt und wie der Ton klingt. Links Teile a und la, rechts b und lb.
+function zweiZeilen(xs, z1, z2, y1 = 395, y2 = 452) {
+  let s = '';
+  ['a', 'b'].forEach((k, i) => {
+    if (vis(k)) s += satz(y1, z1[i], 36, xs[i]);
+    if (vis('l' + k)) s += satz(y2, z2[i], 36, xs[i]);
+  });
+  return s;
+}
+const zweiHit = (y1, sAb, s2Ab) => p => {
+  if (s2Ab && p.y > s2Ab) return 's2';
+  if (p.y > sAb) return s2Ab ? 's1' : 's';
+  const k = p.x < 600 ? 'a' : 'b';
+  return p.y > y1 ? 'l' + k : k;
+};
+function lautFig() {
+  let s = lineal(340, 200, 230, 5, vis('a') ? 0.5 : 0, { L: 260, auf: 110, bein: 110 });
+  s += lineal(930, 200, 230, 16, vis('b') ? 0.5 : 0, { L: 260, auf: 110, bein: 110 });
+  if (vis('a') || vis('b')) s += zeitlupe();
+  s += zweiZeilen([300, 900], [[['schwingt '], ['schwach', 'ko']], [['schwingt '], ['stark', 'ko']]], [[['leiser', 'ko'], [' Ton']], [['lauter', 'ko'], [' Ton']]]);
+  if (vis('s')) s += satz(545, [['Je '], ['stärker', 'ko'], [' das Lineal schwingt, desto '], ['lauter', 'ko'], [' ist der Ton.']]);
+  return s;
+}
+function hochFig() {
+  let s = lineal(320, 200, 300, 10, vis('a') ? 0.9 : 0, { L: 250, auf: 110, bein: 110 });
+  s += lineal(970, 200, 130, 10, vis('b') ? 0.3 : 0, { L: 250, auf: 110, bein: 110 });
+  if (vis('a') || vis('b')) s += zeitlupe();
+  s += tt(470, 318, 'langes Ende', 'ts', 28) + tt(1035, 318, 'kurzes Ende', 'ts', 28);
+  s += zweiZeilen([300, 900], [[['schwingt '], ['langsam', 'kb']], [['schwingt '], ['schnell', 'kb']]], [[['tiefer', 'kb'], [' Ton']], [['hoher', 'kb'], [' Ton']]]);
+  if (vis('s1')) s += satz(530, [['Je kürzer das Ende, desto '], ['schneller', 'kb'], [' schwingt das Lineal.']]);
+  if (vis('s2')) s += satz(585, [['Je '], ['schneller', 'kb'], [' das Lineal schwingt, desto '], ['höher', 'kb'], [' ist der Ton.']]);
+  return s;
+}
+// Gummiband zwischen zwei Fingern: x1 und x2 die Finger, T Dauer einer Schwingung (0: ruht)
+function gummi(x1, x2, dicke, T) {
+  const fing = x => `<rect class="fig" x="${x - 20}" y="60" width="40" height="170" rx="20"/>`;
+  // Ein geschlossenes Band: oben hin, außen um den rechten Finger, unten zurück, außen um den linken Finger.
+  const m = (x1 + x2) / 2, r = 17, a = 128, b = 162;
+  const band = k => `M${x1},${a} Q${m},${a - k} ${x2},${a} A${r} ${r} 0 0 1 ${x2},${b} Q${m},${b + k} ${x1},${b} A${r} ${r} 0 0 1 ${x1},${a} Z`;
+  let s = fing(x1) + fing(x2);
+  s += T ? `<path class="band" style="stroke-width:${dicke}" d="${band(0)}"><animate attributeName="d" values="${band(16)};${band(-16)};${band(16)}" dur="${T}s" ${SIN}/></path>`
+    : `<path class="band" style="stroke-width:${dicke}" d="${band(0)}"/>`;
+  return s;
+}
+function gummiFig() {
+  let s = gummi(140, 460, 8, vis('a') ? 0.6 : 0) + gummi(660, 1140, 5, vis('b') ? 0.22 : 0);
+  if (vis('a') || vis('b')) s += zeitlupe();
+  s += satz(285, 'schwach gespannt', 34, 300) + satz(285, 'stark gespannt', 34, 900);
+  s += zweiZeilen([300, 900], [[['schwingt '], ['langsam', 'kb']], [['schwingt '], ['schnell', 'kb']]], [[['tiefer', 'kb'], [' Ton']], [['hoher', 'kb'], [' Ton']]], 350, 405);
+  if (vis('s')) s += satz(490, [['Je stärker gespannt, desto '], ['höher', 'kb'], [' der Ton.']]);
+  return s;
+}
+
+// ---------- Folie 9: Merkkasten ----------
+const MZ = [
+  [[150, [['Schall entsteht, wenn ein Körper '], ['schwingt', 'ko'], ['.']]], [200, 'Der Körper heißt Schallquelle.']],
+  [[270, [['Die '], ['Luft', 'kb'], [' leitet den Schall zum Ohr.']]], [320, 'Das Ohr ist der Schallempfänger.']],
+  [[390, [['Je '], ['stärker', 'ko'], [' die Schwingung, desto '], ['lauter', 'ko'], [' der Ton.']]]],
+  [[460, [['Je '], ['schneller', 'kb'], [' die Schwingung, desto '], ['höher', 'kb'], [' der Ton.']]]]
+];
+function merkFig() {
+  let s = `<rect class="merkbox" x="20" y="10" width="1160" height="500" rx="16"/>` + tt(52, 70, 'Wie entsteht Schall?', 'tmh', 52, 'start');
+  MZ.forEach((zz, i) => {
+    if (!vis('m' + (i + 1))) return;
+    s += tt(60, zz[0][0], '•', 'tm', 38, 'start');
+    zz.forEach(([y, t]) => { s += tt(96, y, bunt(t), 'tm', 38, 'start'); });
+  });
+  if (vis('auf')) s += tt(W / 2, 560, 'Blatt Rückseite: Aufgaben 5 und 6', 'tmh', 44);
+  return s;
+}
+const merkHit = p => p.y > 515 ? 'auf' : p.y < 110 ? null : 'm' + (p.y < 235 ? 1 : p.y < 355 ? 2 : p.y < 425 ? 3 : 4);
+
+const STEPS = [
+  { t: 'Wie entsteht Schall?', txt: 'Lege die Finger an den Hals und summe.', vb: [W, 560], seq: 1, parts: ['mm', 's1', 's2'], hit: p => p.y > 497 ? 's2' : p.y > 442 ? 's1' : 'mm', fig: summenFig },
+  { t: 'Das Lineal an der Tischkante', txt: 'Drücke das Ende nach unten und lass los.', vb: [W, 560], seq: 1, parts: ['los', 's1', 's2'], hit: p => p.y > 497 ? 's2' : p.y > 440 ? 's1' : 'los', fig: linealFig },
+  { t: 'Was schwingt hier?', vb: [W, 600], seq: 1, parts: ['g', 'tr', 'ls', 's1', 's2'], hit: quellenHit, fig: quellenFig },
+  { t: 'Von der Schallquelle zum Ohr', vb: [W, 560], seq: 1, parts: ['q', 'l', 'o', 's'], hit: sendHit, fig: sendFig },
+  { t: 'Versuche', vb: [W, 340], seq: 1, parts: ['v1', 'v2', 'v3'], hit: versuchHit, fig: versuchFig },
+  { t: 'Laut und leise', vb: [W, 580], seq: 1, parts: ['a', 'la', 'b', 'lb', 's'], hit: zweiHit(424, 505), fig: lautFig },
+  { t: 'Hoch und tief', vb: [W, 615], seq: 1, parts: ['a', 'la', 'b', 'lb', 's1', 's2'], hit: zweiHit(424, 495, 557), fig: hochFig },
+  { t: 'Das Gummiband', vb: [W, 520], seq: 1, parts: ['a', 'la', 'b', 'lb', 's'], hit: zweiHit(378, 450), fig: gummiFig },
+  { t: 'Wie entsteht Schall?', noT: 1, vb: [W, 600], seq: 1, parts: ['m1', 'm2', 'm3', 'm4', 'auf'], hit: merkHit, fig: merkFig }
+];
+
+// ---------- Ablauf ----------
+let step = 0, shown = false, sub = 0, shownStep = -1;
+// Einzeln antippbare Teile: st.parts nennt die Teile, st.hit(p) liefert den getroffenen Teil. Weiter deckt einen Teil nach dem anderen auf.
+let opened = new Set();
+const vis = k => shown || opened.has(k);
+const done = (st = STEPS[step]) => (shown && sub >= (st.rv || 1)) || !!(st.parts && st.parts.every(k => opened.has(k)));
+function flip(k) {
+  const st = STEPS[step];
+  if (shown) { shown = false; opened = new Set(st.parts); }
+  if (opened.has(k)) opened.delete(k); else opened.add(k);
+}
+const txv = x => (typeof x === 'function' ? x() : x) || '';
+function put(st, o = {}) {
+  $('title').textContent = o.t ?? txv(st.t);
+  $('txt').innerHTML = o.txt ?? txv(st.txt);
+  $('eq').innerHTML = o.eq ?? (st.eq ? st.eq() : '');
+}
+// Überschrift und Text bekommen gleich beim Betreten der Folie den Platz ihres vollsten Zustands.
+// So bleibt die Zeichnung gleich groß, wenn Schritte dazukommen.
+const BOX = ['title', 'txt', 'eq'];
+function reserve(st) {
+  const hi = BOX.map(() => 0);
+  BOX.forEach(id => { $(id).style.minHeight = ''; });
+  const m = () => { put(st); BOX.forEach((id, i) => { hi[i] = Math.max(hi[i], $(id).offsetHeight); }); };
+  if (st.seq) { const o = opened; opened = new Set(st.parts); m(); opened = o; }
+  m();
+  BOX.forEach((id, i) => { $(id).style.minHeight = hi[i] + 'px'; });
+}
+const grow = () => BOX.forEach(id => { const e = $(id), h = e.offsetHeight; if (h > parseFloat(e.style.minHeight || 0)) e.style.minHeight = h + 'px'; });
+function render() {
+  const st = STEPS[step];
+  $('title').style.display = st.noT ? 'none' : '';
+  if (shownStep !== step) reserve(st);
+  put(st); grow();
+  // Das Bild wird jedes Mal als neues Element eingesetzt. So bleiben auf dem iPad keine Reste des alten Stands stehen.
+  const [vw, vh, vx = 0, vy = 0] = st.vb || [800, 520], alt = $('fig'), neu = alt.cloneNode(false);
+  neu.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
+  neu.innerHTML = st.fig();
+  alt.replaceWith(neu);
+  if (shownStep !== step) {
+    shownStep = step;
+    $('extras').innerHTML = '';
+    $('cnt').textContent = `${step + 1} / ${STEPS.length}`;
+  }
+  $('prev').disabled = step === 0 && !(st.seq && opened.size);
+  $('next').disabled = step === STEPS.length - 1 && done(st);
+}
+// end: beim Zurückgehen auf der vorigen Folie mit allen Schritten aufgedeckt landen.
+function go(d, end) {
+  const n = step + d; if (n < 0 || n >= STEPS.length) return;
+  step = n; shown = false; sub = 0; opened = new Set();
+  if (end && STEPS[step].seq) opened = new Set(STEPS[step].parts);
+  render();
+}
+// Zurück nimmt immer nur einen Schritt zurück. Erst am Anfang einer Folie geht es zur vorigen.
+const back = () => {
+  const st = STEPS[step];
+  if (st.seq && opened.size) { const k = [...st.parts].reverse().find(x => opened.has(x)); opened.delete(k); render(); }
+  else go(-1, true);
+};
+$('prev').addEventListener('click', back);
+// Weiter deckt erst auf, was noch fehlt, einen Teil nach dem anderen. Danach geht es zur nächsten Folie.
+const fwd = () => {
+  const st = STEPS[step];
+  if (st.seq && !done(st)) { opened.add(st.parts.find(k => !opened.has(k))); render(); }
+  else go(1);
+};
+addEventListener('resize', () => { shownStep = -1; render(); });
+$('next').addEventListener('click', fwd);
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); fwd(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); back(); }
+});
+// Antippen im Bild deckt den Teil an dieser Stelle auf, nochmal Antippen verdeckt ihn wieder.
+function svgPt(e) {
+  const [vw, vh, vx = 0, vy = 0] = STEPS[step].vb || [800, 520];
+  const r = $('fig').getBoundingClientRect(), sc = Math.min(r.width / vw, r.height / vh);
+  return { x: vx + (e.clientX - r.left - (r.width - vw * sc) / 2) / sc, y: vy + (e.clientY - r.top - (r.height - vh * sc) / 2) / sc };
+}
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest || !e.target.closest('#fig')) return;
+  const st = STEPS[step], k = st.hit && st.hit(svgPt(e));
+  if (k) { flip(k); render(); }
+});
+render();
+</script>
+<script>
+// Vollbild: Knopf oder Taste F. Nach einem Seitenwechsel holt der erste Tipp das Vollbild zurück.
+(() => {
+  const d = document, el = d.documentElement, b = d.getElementById('fs');
+  if (!b) return;
+  // Als App vom Home-Bildschirm gibt es keine Browserleisten. Vollbild brächte dort nur das X oben links.
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (app || !(d.fullscreenEnabled || d.webkitFullscreenEnabled)) { b.hidden = true; return; }
+  const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const want = v => { try { if (v === undefined) return sessionStorage.getItem('fs') === '1'; sessionStorage.setItem('fs', v ? '1' : '0'); } catch (e) { return false; } };
+  const call = (o, f) => { if (!f) return; try { const p = f.call(o); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+  const enter = () => call(el, el.requestFullscreen || el.webkitRequestFullscreen);
+  const exit = () => call(d, d.exitFullscreen || d.webkitExitFullscreen);
+  const toggle = () => { if (on()) { want(false); exit(); } else { want(true); enter(); } };
+  let leaving = false;
+  const sync = () => {
+    const f = on(); el.classList.toggle('fs', f); if (!f) el.classList.remove('wide');
+    b.setAttribute('aria-pressed', f); b.title = f ? 'Vollbild beenden (F)' : 'Vollbild (F)';
+  };
+  const change = () => { sync(); if (!on() && !leaving) want(false); };   // mit X oder Esc beendet
+  b.addEventListener('click', toggle);
+  d.addEventListener('fullscreenchange', change);
+  d.addEventListener('webkitfullscreenchange', change);
+  d.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (a) { if (!a.hasAttribute('download')) leaving = true; return; }
+    if (!b.contains(e.target) && !on() && want()) enter();
+  }, true);
+  d.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggle(); }
+    else if (e.key !== 'Escape' && !on() && want()) enter();
+  });
+  addEventListener('pagehide', () => { leaving = true; });
+  addEventListener('pageshow', () => { leaving = false; sync(); });
+  sync();
+})();
+// App vom Home-Bildschirm: Sie hat keine Zurück-Taste. Links führen deshalb nur zu eigenen Seiten, und die haben alle einen Weg zum Menü.
+if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]'); if (!a) return;
+  const u = new URL(a.href);
+  if (a.hasAttribute('download') || u.origin !== location.origin || !/(\/|\.html)$/.test(u.pathname)) e.preventDefault();
+}, true);
+// Offline: Nach dem ersten Aufruf liegen alle Stunden im Speicher.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

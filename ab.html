@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NW 6">
+<meta name="theme-color" content="#0f766e">
+<title>Blatt</title>
+<style>
+:root{--bg:#fbfaf6;--fg:#161a22;--line:#d9d7cf;--card:#fff;--c1:#2563eb;--mut:#7d8596}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12151b;--fg:#f0f2f6;--line:#343b48;--card:#1f242d;--c1:#5b9bff;--mut:#8b93a5}}
+:root[data-theme=dark]{--bg:#12151b;--fg:#f0f2f6;--line:#343b48;--card:#1f242d;--c1:#5b9bff;--mut:#8b93a5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+header a{border:1px solid var(--line);border-radius:12px;padding:10px 16px;color:inherit;text-decoration:none;font-weight:600;font-size:18px}
+#t{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700;font-size:clamp(17px,2.2vw,24px)}
+@media (max-width:420px){header{gap:8px;padding-left:8px;padding-right:8px}header a,header button{padding:8px 10px;font-size:16px}#t{font-size:15px}}
+img{display:block;width:100%;max-width:1000px;margin:12px auto;background:#fff;border-radius:6px}
+#fs svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em}
+#fs .fo,html.fs #fs .fi{display:none}
+html.fs #fs .fo{display:inline}
+header button{font:inherit;font-size:18px;color:inherit;background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+html.fs body{display:flex;flex-direction:column;height:100dvh}
+html.fs #pages{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory}
+html.fs img{height:100%;width:100%;max-width:none;margin:0;object-fit:contain;background:transparent;border-radius:0;scroll-snap-align:start}
+html.fs.wide body{display:block;height:auto}
+html.fs.wide #pages{overflow:visible}
+html.fs.wide img{height:auto;background:#fff;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header><a href="./">‹ Menü</a><span id="t"></span><button id="fs" aria-label="Vollbild" title="Vollbild (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fo" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><a id="pdf" download>PDF</a></header>
+<main id="pages"><img id="img" alt=""><img id="img2" alt="Seite 2"></main>
+<script>
+'use strict';
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const AB = {"ab-schall": "Wie entsteht Schall?"};
+const q = new URLSearchParams(location.search).get('n'), n = AB[q] ? q : Object.keys(AB)[0];
+document.getElementById('img').src = 'ab/' + n + '.svg';
+// Seite 2: Rückseite mit den restlichen Aufgaben und Kästchen
+document.getElementById('img2').src = 'ab/' + n + '-2.svg';
+document.getElementById('img').alt = AB[n];
+document.getElementById('pdf').href = 'ab/' + n + '.pdf';
+document.getElementById('t').textContent = AB[n];
+document.title = AB[n];
+// PDF: Auf iPhone und iPad hätte ein Link zum PDF als App vom Home-Bildschirm keinen Rückweg. Dort geht das PDF ins Teilen-Menü
+// (In Dateien sichern oder in einer anderen App öffnen). Es wird vorab geladen, weil iOS das Teilen nur direkt nach dem Tippen erlaubt.
+// Auf Android geht das PDF ebenfalls ins Teilen-Menü. Versagt es dort still, wird das PDF stattdessen heruntergeladen.
+// PC und Mac laden das PDF ganz normal herunter.
+(() => {
+  const a = document.getElementById('pdf');
+  const ANDROID = /Android/i.test(navigator.userAgent);
+  if (!IOS && !ANDROID) return;
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  let datei = null, zustand = 'laden';
+  // laden: Knopf blass und ohne Wirkung. teilen: Teilen-Menü. link: normaler Download im Browser.
+  // fenster: Als App ohne Teilen-Menü öffnet das PDF in einem eigenen Fenster. Das lässt sich schließen, die App bleibt, wo sie war.
+  const setzen = z => { zustand = z; a.style.opacity = z === 'laden' ? '.4' : ''; if (z === 'fenster') { a.removeAttribute('download'); a.target = '_blank'; a.rel = 'noopener'; } };
+  const ohne = () => setzen(IOS && app ? 'fenster' : 'link');
+  if (!navigator.canShare) { ohne(); return; }
+  setzen('laden');
+  fetch(a.href).then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
+    const f = new File([b], AB[n].replace(/[:\/]/g, '') + '.pdf', { type: 'application/pdf' });
+    if (navigator.canShare({ files: [f] })) { datei = f; setzen('teilen'); } else ohne();
+  }).catch(ohne);
+  a.addEventListener('click', e => {
+    if (zustand === 'link' || zustand === 'fenster') return;
+    e.preventDefault();
+    if (zustand === 'teilen') navigator.share({ files: [datei] }).catch(err => {
+      // Abbrechen im Teilen-Menü ist gewollt. Jeder andere Fehler auf Android führt zum normalen Download.
+      if (!ANDROID || (err && err.name === 'AbortError')) return;
+      const u = URL.createObjectURL(datei), x = document.createElement('a');
+      x.href = u; x.download = datei.name; document.body.append(x); x.click(); x.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 10000);
+    });
+  });
+})();
+// Im Vollbild: ganze Seite sichtbar, Tipp aufs Blatt schaltet auf Seitenbreite zum Scrollen.
+document.getElementById('pages').addEventListener('click', () => { const h = document.documentElement; if (h.classList.contains('fs')) h.classList.toggle('wide'); });
+// Vollbild: Knopf oder Taste F. Nach einem Seitenwechsel holt der erste Tipp das Vollbild zurück.
+(() => {
+  const d = document, el = d.documentElement, b = d.getElementById('fs');
+  if (!b) return;
+  // Als App vom Home-Bildschirm gibt es keine Browserleisten. Vollbild brächte dort nur das X oben links.
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (app || !(d.fullscreenEnabled || d.webkitFullscreenEnabled)) { b.hidden = true; return; }
+  const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const want = v => { try { if (v === undefined) return sessionStorage.getItem('fs') === '1'; sessionStorage.setItem('fs', v ? '1' : '0'); } catch (e) { return false; } };
+  const call = (o, f) => { if (!f) return; try { const p = f.call(o); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+  const enter = () => call(el, el.requestFullscreen || el.webkitRequestFullscreen);
+  const exit = () => call(d, d.exitFullscreen || d.webkitExitFullscreen);
+  const toggle = () => { if (on()) { want(false); exit(); } else { want(true); enter(); } };
+  let leaving = false;
+  const sync = () => {
+    const f = on(); el.classList.toggle('fs', f); if (!f) el.classList.remove('wide');
+    b.setAttribute('aria-pressed', f); b.title = f ? 'Vollbild beenden (F)' : 'Vollbild (F)';
+  };
+  const change = () => { sync(); if (!on() && !leaving) want(false); };   // mit X oder Esc beendet
+  b.addEventListener('click', toggle);
+  d.addEventListener('fullscreenchange', change);
+  d.addEventListener('webkitfullscreenchange', change);
+  d.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (a) { if (!a.hasAttribute('download')) leaving = true; return; }
+    if (!b.contains(e.target) && !on() && want()) enter();
+  }, true);
+  d.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggle(); }
+    else if (e.key !== 'Escape' && !on() && want()) enter();
+  });
+  addEventListener('pagehide', () => { leaving = true; });
+  addEventListener('pageshow', () => { leaving = false; sync(); });
+  sync();
+})();
+// App vom Home-Bildschirm: Sie hat keine Zurück-Taste. Links führen deshalb nur zu eigenen Seiten, und die haben alle einen Weg zum Menü.
+// Den PDF-Download sperrt das nur auf iPhone und iPad, Android hat eine Zurück-Taste.
+if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]'); if (!a || a.target === '_blank') return;
+  const u = new URL(a.href);
+  if ((IOS && a.hasAttribute('download')) || u.origin !== location.origin || !/(\/|\.html)$/.test(u.pathname)) e.preventDefault();
+}, true);
+// Offline: Nach dem ersten Aufruf liegen alle Stunden und Arbeitsblätter im Speicher.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
