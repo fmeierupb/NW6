@@ -55,6 +55,9 @@ svg .aug{fill:var(--bg)}
 svg .mund{stroke:var(--bg);stroke-width:5;stroke-linecap:round}
 svg .tisch{fill:var(--tisch);stroke:var(--fg);stroke-width:3}
 svg .lin{fill:var(--lin);stroke:var(--fg);stroke-width:3}
+svg .buch{fill:var(--c1);stroke:var(--fg);stroke-width:3}
+svg .seiten{fill:#fff;stroke:var(--fg);stroke-width:1.5}
+svg .seitenl{stroke:#b9bec8;stroke-width:1.5}
 svg .geist{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:8 6;opacity:.45}
 svg .korp{fill:var(--korp);stroke:var(--fg);stroke-width:3}
 svg .korpf{fill:var(--korp)}
@@ -116,16 +119,12 @@ function wellen(x, y, dir, n = 3, r0 = 16, dr = 16, an = true) {
 const zeitlupe = (x = W - 20, y = 18) => tt(x, y, 'Zeitlupe', 'ts', 24, 'end');
 
 // ---------- Hand und Lineal ----------
-// Hand liegt flach auf dem Lineal, Finger zur Tischkante. x Mitte der Hand, y Oberkante des Lineals.
-function hand(x, y) {
-  // Unterarm kommt flach von links oben, Handfläche liegt auf, die Finger zeigen zur Tischkante.
-  const d = `M${x - 40},${y} L${x + 72},${y} Q${x + 86},${y} ${x + 86},${y - 10} Q${x + 86},${y - 22} ${x + 72},${y - 23} L${x + 20},${y - 29} ` +
-    `Q${x - 8},${y - 46} ${x - 40},${y - 48} L${x - 150},${y - 104} L${x - 166},${y - 66} L${x - 62},${y - 20} Q${x - 56},${y} ${x - 40},${y} Z`;
-  // Fugen zwischen den Fingern und der Daumen in Hintergrundfarbe
-  const fuge = `M${x + 30},${y - 9} L${x + 80},${y - 9} M${x + 26},${y - 18} L${x + 76},${y - 18}`;
-  const daumen = `M${x - 26},${y - 30} Q${x + 4},${y - 30} ${x + 30},${y - 2}`;
-  return `<path class="halo" stroke-width="6" d="${d}"/><path class="fig" d="${d}"/>` +
-    `<path class="halo" stroke-width="2.5" d="${fuge}"/><path class="halo" stroke-width="3" d="${daumen}"/>`;
+// Ein Buch hält das Lineal auf dem Tisch fest. xr rechte Kante des Buchs, y Oberkante des Lineals, w Breite
+function buch(xr, y, w) {
+  const h = 52, x = xr - w;
+  let s = `<rect class="buch" x="${x}" y="${y - h}" width="${w}" height="${h}" rx="8"/><rect class="seiten" x="${x + 16}" y="${y - h + 8}" width="${w - 20}" height="${h - 16}"/>`;
+  for (let k = 1; k < 6; k++) s += `<line class="seitenl" x1="${x + 18}" y1="${y - h + 8 + k * 6}" x2="${xr - 6}" y2="${y - h + 8 + k * 6}"/>`;
+  return s;
 }
 // Tisch mit Lineal. x0 Tischkante, y0 Oberkante der Tischplatte, ue Überstand, w Ausschlag in Grad, T Dauer einer Schwingung in s (0: ruht)
 // o.L Tischbreite nach links, o.auf Teil des Lineals auf dem Tisch, o.bein Höhe des Tischbeins
@@ -138,7 +137,7 @@ function lineal(x0, y0, ue, w, T, o = {}) {
     s += `<g>${arm}${dreh(w, x0, py, T)}</g>`;
   } else s += arm;
   s += `<rect class="lin" x="${x0 - auf}" y="${y0 - d}" width="${auf}" height="${d}" rx="2"/>`;
-  return s + hand(x0 - auf / 2 - 6, y0 - d);
+  return s + buch(x0 - 8, y0 - d, auf - 24);
 }
 
 // ---------- Folie 1: Summen ----------
@@ -243,14 +242,7 @@ function sendFig() {
 }
 const sendHit = p => p.y > 500 ? 's' : p.x < 215 ? 'q' : p.x < 930 ? 'l' : 'o';
 
-// ---------- Folie 5: Versuche ----------
-const VZ = [[90, 'Versuche vorne am Pult'], [190, 'Schaut und hört genau hin.'], [290, 'Kreist auf dem Blatt ein: Aufgaben 1 bis 4']];
-function versuchFig() {
-  return VZ.map(([y, str], i) => vis('v' + (i + 1)) ? tt(W / 2, y, str, 'tmh', 52) : '').join('');
-}
-const versuchHit = p => 'v' + (p.y < 140 ? 1 : p.y < 240 ? 2 : 3);
-
-// ---------- Folien 6 bis 8: zwei Fälle nebeneinander ----------
+// ---------- Folien 5 bis 7: zwei Fälle nebeneinander ----------
 // Unter jedem Bild zwei Zeilen: wie es schwingt und wie der Ton klingt. Links Teile a und la, rechts b und lb.
 function zweiZeilen(xs, z1, z2, y1 = 395, y2 = 452) {
   let s = '';
@@ -304,7 +296,7 @@ function gummiFig() {
   return s;
 }
 
-// ---------- Folie 9: Merkkasten ----------
+// ---------- Folie 8: Merkkasten ----------
 const MZ = [
   [[150, [['Schall entsteht, wenn ein Körper '], ['schwingt', 'ko'], ['.']]], [200, 'Der Körper heißt Schallquelle.']],
   [[270, [['Die '], ['Luft', 'kb'], [' leitet den Schall zum Ohr.']]], [320, 'Das Ohr ist der Schallempfänger.']],
@@ -318,21 +310,19 @@ function merkFig() {
     s += tt(60, zz[0][0], '•', 'tm', 38, 'start');
     zz.forEach(([y, t]) => { s += tt(96, y, bunt(t), 'tm', 38, 'start'); });
   });
-  if (vis('auf')) s += tt(W / 2, 560, 'Blatt Rückseite: Aufgaben 5 und 6', 'tmh', 44);
   return s;
 }
-const merkHit = p => p.y > 515 ? 'auf' : p.y < 110 ? null : 'm' + (p.y < 235 ? 1 : p.y < 355 ? 2 : p.y < 425 ? 3 : 4);
+const merkHit = p => p.y < 110 ? null : 'm' + (p.y < 235 ? 1 : p.y < 355 ? 2 : p.y < 425 ? 3 : 4);
 
 const STEPS = [
   { t: 'Wie entsteht Schall?', txt: 'Lege die Finger an den Hals und summe.', vb: [W, 560], seq: 1, parts: ['mm', 's1', 's2'], hit: p => p.y > 497 ? 's2' : p.y > 442 ? 's1' : 'mm', fig: summenFig },
   { t: 'Das Lineal an der Tischkante', txt: 'Das Ende nach unten drücken und loslassen.', vb: [W, 560], seq: 1, parts: ['los', 's1', 's2'], hit: p => p.y > 497 ? 's2' : p.y > 440 ? 's1' : 'los', fig: linealFig },
   { t: 'Was schwingt hier?', vb: [W, 600], seq: 1, parts: ['g', 'tr', 'ls', 's1', 's2'], hit: quellenHit, fig: quellenFig },
   { t: 'Von der Schallquelle zum Ohr', vb: [W, 560], seq: 1, parts: ['q', 'l', 'o', 's'], hit: sendHit, fig: sendFig },
-  { t: 'Versuche', vb: [W, 340], seq: 1, parts: ['v1', 'v2', 'v3'], hit: versuchHit, fig: versuchFig },
   { t: 'Laut und leise', vb: [W, 580], seq: 1, parts: ['a', 'la', 'b', 'lb', 's'], hit: zweiHit(424, 505), fig: lautFig },
   { t: 'Hoch und tief', vb: [W, 615], seq: 1, parts: ['a', 'la', 'b', 'lb', 's1', 's2'], hit: zweiHit(424, 495, 557), fig: hochFig },
   { t: 'Das Gummiband', vb: [W, 520], seq: 1, parts: ['a', 'la', 'b', 'lb', 's'], hit: zweiHit(378, 450), fig: gummiFig },
-  { t: 'Wie entsteht Schall?', noT: 1, vb: [W, 600], seq: 1, parts: ['m1', 'm2', 'm3', 'm4', 'auf'], hit: merkHit, fig: merkFig }
+  { t: 'Wie entsteht Schall?', noT: 1, vb: [W, 520], seq: 1, parts: ['m1', 'm2', 'm3', 'm4'], hit: merkHit, fig: merkFig }
 ];
 
 // ---------- Ablauf ----------

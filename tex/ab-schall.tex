@@ -40,14 +40,11 @@
 \newcommand\geist[3]{%
   \draw[gitter,line width=0.8pt,dash pattern=on 1.6mm off 1.1mm,rotate around={#3:(#1,1)}] (#1,0) rectangle (#1+#2,2);
   \draw[gitter,line width=0.8pt,dash pattern=on 1.6mm off 1.1mm,rotate around={-#3:(#1,1)}] (#1,0) rectangle (#1+#2,2);}
-% Hand liegt flach auf dem Lineal, Finger zur Tischkante: Mitte x, Oberkante des Lineals y
-\newcommand\hand[2]{%
-  \begin{scope}[shift={(#1,#2)},x=0.13mm,y=0.13mm,line width=0.9pt]
-  \draw[fill=kopf] (-40,0) -- (72,0) .. controls (86,0) .. (86,10) .. controls (86,22) .. (72,23) -- (20,29)
-    .. controls (-8,46) .. (-40,48) -- (-150,104) -- (-166,66) -- (-62,20) .. controls (-56,0) .. (-40,0) -- cycle;
-  \draw[line width=0.5pt] (30,9) -- (80,9) (26,18) -- (76,18);
-  \draw[line width=0.6pt] (-26,30) .. controls (4,30) .. (30,2);
-  \end{scope}}
+% Ein Buch hält das Lineal auf dem Tisch fest: rechte Kante x, Breite w, liegt auf dem Lineal (Oberkante y = 2)
+\newcommand\buch[2]{%
+  \draw[line width=0.9pt,fill=feld,rounded corners=1.2mm] (#1-#2,2) rectangle (#1,12);
+  \draw[line width=0.5pt,fill=white] (#1-#2+2.6,3.4) rectangle (#1-0.8,10.6);
+  \foreach \k in {1,...,5} \draw[gitter,line width=0.4pt] (#1-#2+2.9,3.4+\k*1.2) -- (#1-1.1,3.4+\k*1.2);}
 % Gummiband um zwei Finger: Finger bei x1 und x2, Dicke des Bands
 \newcommand\gummi[3]{%
   \draw[line width=1pt,fill=kopf,rounded corners=2.8mm] (#1-3,-15) rectangle (#1+3,15);
@@ -59,14 +56,14 @@
 \aufgabe{1}{Lege die Finger an den Hals und summe. Was spürst du?}
 \vspace{5mm}\noindent\linie{184.6mm}\par\vspace{9mm}\noindent\linie{184.6mm}\par
 \vspace{7mm}
-\aufgabe{2}{Schau dir den Versuch vorne an. Kreise ein.}
+\aufgabe{2}{Beobachte den Versuch vorne. Kreise ein.}
 \noindent\begin{minipage}[c]{96mm}
 \begin{tikzpicture}[x=1mm,y=1mm,line join=round]
 \useasboundingbox (-4,-32) rectangle (94,25);
 \tisch{42}{46}{26}
 \geist{42}{46}{9}
 \lineal{42}{46}{30}
-\hand{25}{2}
+\buch{41}{24}
 \draw[line width=1.4pt,-{Stealth[length=3mm,width=2.6mm]}] (86,23) -- (86,11.5);
 \end{tikzpicture}
 \end{minipage}\hfill
@@ -79,15 +76,15 @@ Das Lineal schwingt stark.\\
 Der Ton ist \wahl{laut}{leise}
 \end{minipage}\par
 \vspace{6mm}
-\aufgabe{3}{Das Lineal steht einmal weit und einmal nur kurz über. Kreise ein.}
+\aufgabe{3}{Beobachte den Versuch vorne. Kreise ein.}
 \noindent\begin{minipage}[t]{89mm}
 \begin{tikzpicture}[x=1mm,y=1mm,line join=round]
 \useasboundingbox (0,-30) rectangle (89,20);
 \node[anchor=north west,inner sep=0,font=\bfseries] at (0,19) {a)};
-\tisch{38}{30}{24}
+\tisch{38}{34}{24}
 \geist{38}{50}{8}
-\lineal{38}{50}{20}
-\hand{27}{2}
+\lineal{38}{50}{28}
+\buch{37}{24}
 \end{tikzpicture}\par\vspace{3mm}
 Das Lineal schwingt \wahl{schnell}{langsam}\\[2mm]
 Der Ton ist \wahl{hoch}{tief}
@@ -99,13 +96,13 @@ Der Ton ist \wahl{hoch}{tief}
 \tisch{62}{40}{24}
 \geist{62}{18}{8}
 \lineal{62}{18}{36}
-\hand{48}{2}
+\buch{61}{24}
 \end{tikzpicture}\par\vspace{3mm}
 Das Lineal schwingt \wahl{schnell}{langsam}\\[2mm]
 Der Ton ist \wahl{hoch}{tief}
 \end{minipage}\par
 \vspace{6mm}
-\aufgabe{4}{Das Gummiband wird schwach und stark gespannt und gezupft. Kreise ein.}
+\aufgabe{4}{Beobachte den Versuch vorne. Kreise ein.}
 \noindent\begin{minipage}[t]{89mm}
 \begin{tikzpicture}[x=1mm,y=1mm,line join=round]
 \useasboundingbox (0,-16) rectangle (89,16);
