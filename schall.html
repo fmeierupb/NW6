@@ -94,7 +94,9 @@ svg .merkbox{fill:rgba(18,161,80,.08);stroke:var(--c3);stroke-width:3}
 const $ = id => document.getElementById(id);
 const W = 1200;
 // Text mit eigener Schriftgröße. str darf tspans enthalten.
-const tt = (x, y, str, cls, fs, anchor = 'middle') => `<text class="${cls}" style="font-size:${fs}px" x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="central">${str}</text>`;
+// Grundlinie fest um 0,36 Schriftgrößen unter die Mitte gesetzt statt dominant-baseline: Safari gibt dominant-baseline nicht an tspans weiter,
+// dort rutschen farbige Wörter sonst nach unten.
+const tt = (x, y, str, cls, fs, anchor = 'middle') => `<text class="${cls}" style="font-size:${fs}px" x="${x}" y="${(y + 0.36 * fs).toFixed(1)}" text-anchor="${anchor}">${str}</text>`;
 // Teile [Text, Farbe]: Farbe ko (orange) oder kb (blau), ohne Farbe schwarz
 const bunt = teile => typeof teile === 'string' ? teile : teile.map(([t, k]) => k ? `<tspan class="${k}">${t}</tspan>` : t).join('');
 const satz = (y, teile, F = 38, x = W / 2, a = 'middle') => tt(x, y, bunt(teile), 'tmh', F, a);
