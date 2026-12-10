@@ -4,6 +4,7 @@
 \usepackage{fontspec}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usepackage{graphicx}
 \usetikzlibrary{arrows.meta,shapes.geometric}
 \usepackage{ragged2e}
 \pagestyle{empty}
@@ -27,50 +28,19 @@
 \newcommand\linie[1]{\tikz[baseline=0pt]\draw[line width=0.8pt,draw=ink] (0,-0.9mm) -- (#1,-0.9mm);}
 % Zwei Wörter zum Einkreisen
 \newcommand\wahl[2]{\hspace{4mm}#1\hspace{9mm}#2}
-% Tisch: Kante bei x, Breite b, Bein h (alles in mm, Tischplatte oben bei y = 0)
-\newcommand\tisch[3]{%
-  \draw[line width=1pt,fill=kopf] (#1-14,-5) rectangle (#1-9,-5-#3);
-  \draw[line width=1pt,fill=kopf] (#1-#2,-5) rectangle (#1,0);}
-% Lineal auf dem Tisch: Kante bei x, Überstand u, Stück auf dem Tisch a. Mit Strichen wie auf einem echten Lineal.
-\newcommand\lineal[3]{%
-  \draw[line width=0.9pt,fill=white] (#1-#3,0) rectangle (#1+#2,2);
-  \pgfmathsetmacro\la{#1-#3+2}\pgfmathsetmacro\lb{#1-#3+4}\pgfmathsetmacro\le{#1+#2-1}
-  \foreach \t in {\la,\lb,...,\le} \draw[line width=0.35pt] (\t,2) -- (\t,1.2);}
-% Ausschlag des Lineals gestrichelt: Kante x, Überstand u, Winkel w
-\newcommand\geist[3]{%
-  \draw[gitter,line width=0.8pt,dash pattern=on 1.6mm off 1.1mm,rotate around={#3:(#1,1)}] (#1,0) rectangle (#1+#2,2);
-  \draw[gitter,line width=0.8pt,dash pattern=on 1.6mm off 1.1mm,rotate around={-#3:(#1,1)}] (#1,0) rectangle (#1+#2,2);}
-% Ein Buch hält das Lineal auf dem Tisch fest: rechte Kante x, Breite w, liegt auf dem Lineal (Oberkante y = 2)
-\newcommand\buch[2]{%
-  \draw[line width=0.9pt,fill=feld,rounded corners=1.2mm] (#1-#2,2) rectangle (#1,12);
-  \draw[line width=0.5pt,fill=white] (#1-#2+2.6,3.4) rectangle (#1-0.8,10.6);
-  \foreach \k in {1,...,5} \draw[gitter,line width=0.4pt] (#1-#2+2.9,3.4+\k*1.2) -- (#1-1.1,3.4+\k*1.2);}
-% Gummiband um zwei Finger: Finger bei x1 und x2, Dicke des Bands
-\newcommand\gummi[3]{%
-  \draw[line width=1pt,fill=kopf,rounded corners=2.8mm] (#1-3,-15) rectangle (#1+3,15);
-  \draw[line width=1pt,fill=kopf,rounded corners=2.8mm] (#2-3,-15) rectangle (#2+3,15);
-  \draw[line width=#3] (#1,2.6) -- (#2,2.6) arc[start angle=90,end angle=-90,radius=2.6] -- (#1,-2.6) arc[start angle=270,end angle=90,radius=2.6] -- cycle;}
 \AtBeginDocument{\normalsize\RaggedRight\color{ink}}
 \begin{document}
 \titel{Wie entsteht Schall?}
 \aufgabe{1}{Lege die Finger an den Hals und summe. Was spürst du?}
-\vspace{5mm}\noindent\linie{184.6mm}\par\vspace{9mm}\noindent\linie{184.6mm}\par
-\vspace{7mm}
+\noindent\begin{minipage}[c]{40mm}\includegraphics[height=38mm]{bilder/summen.png}\end{minipage}\hfill
+\begin{minipage}[c]{140mm}\linie{140mm}\\[13mm]\linie{140mm}\end{minipage}\par
+\vspace{6mm}
 \aufgabe{2}{Beobachte den Versuch vorne. Kreise ein.}
-\noindent\begin{minipage}[c]{96mm}
-\begin{tikzpicture}[x=1mm,y=1mm,line join=round]
-\useasboundingbox (-4,-32) rectangle (94,25);
-\tisch{42}{46}{26}
-\geist{42}{46}{9}
-\lineal{42}{46}{30}
-\buch{41}{24}
-\draw[line width=1.4pt,-{Stealth[length=3mm,width=2.6mm]}] (86,23) -- (86,11.5);
-\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}[c]{86mm}
+\noindent\begin{minipage}[c]{86mm}\includegraphics[height=52mm]{bilder/lineal-druecken.png}\end{minipage}\hfill
+\begin{minipage}[c]{90mm}
 \textbf{a)} Das Ende wird wenig nach unten gedrückt.\\
 Das Lineal schwingt schwach.\\
-Der Ton ist \wahl{laut}{leise}\\[5mm]
+Der Ton ist \wahl{laut}{leise}\\[6mm]
 \textbf{b)} Das Ende wird weit nach unten gedrückt.\\
 Das Lineal schwingt stark.\\
 Der Ton ist \wahl{laut}{leise}
@@ -78,46 +48,28 @@ Der Ton ist \wahl{laut}{leise}
 \vspace{6mm}
 \aufgabe{3}{Beobachte den Versuch vorne. Kreise ein.}
 \noindent\begin{minipage}[t]{89mm}
-\begin{tikzpicture}[x=1mm,y=1mm,line join=round]
-\useasboundingbox (0,-30) rectangle (89,20);
-\node[anchor=north west,inner sep=0,font=\bfseries] at (0,19) {a)};
-\tisch{38}{34}{24}
-\geist{38}{50}{8}
-\lineal{38}{50}{28}
-\buch{37}{24}
-\end{tikzpicture}\par\vspace{3mm}
+\textbf{a)}\par\vspace{1mm}
+\includegraphics[height=44mm]{bilder/lineal-lang.png}\par\vspace{4mm}
 Das Lineal schwingt \wahl{schnell}{langsam}\\[2mm]
 Der Ton ist \wahl{hoch}{tief}
 \end{minipage}\hfill
 \begin{minipage}[t]{89mm}
-\begin{tikzpicture}[x=1mm,y=1mm,line join=round]
-\useasboundingbox (0,-30) rectangle (89,20);
-\node[anchor=north west,inner sep=0,font=\bfseries] at (0,19) {b)};
-\tisch{62}{40}{24}
-\geist{62}{18}{8}
-\lineal{62}{18}{36}
-\buch{61}{24}
-\end{tikzpicture}\par\vspace{3mm}
+\textbf{b)}\par\vspace{1mm}
+\includegraphics[height=44mm]{bilder/lineal-kurz.png}\par\vspace{4mm}
 Das Lineal schwingt \wahl{schnell}{langsam}\\[2mm]
 Der Ton ist \wahl{hoch}{tief}
 \end{minipage}\par
 \vspace{6mm}
 \aufgabe{4}{Beobachte den Versuch vorne. Kreise ein.}
 \noindent\begin{minipage}[t]{89mm}
-\begin{tikzpicture}[x=1mm,y=1mm,line join=round]
-\useasboundingbox (0,-16) rectangle (89,16);
-\node[anchor=north west,inner sep=0,font=\bfseries] at (0,15) {a)};
-\gummi{22}{58}{1.6pt}
-\end{tikzpicture}\par\vspace{3mm}
+\textbf{a)}\par\vspace{1mm}
+\raisebox{0pt}[18mm][0pt]{\includegraphics[width=73.7mm]{bilder/gummi-locker.png}}\par\vspace{4mm}
 schwach gespannt\\[2mm]
 Der Ton ist \wahl{hoch}{tief}
 \end{minipage}\hfill
 \begin{minipage}[t]{89mm}
-\begin{tikzpicture}[x=1mm,y=1mm,line join=round]
-\useasboundingbox (0,-16) rectangle (89,16);
-\node[anchor=north west,inner sep=0,font=\bfseries] at (0,15) {b)};
-\gummi{10}{84}{1.1pt}
-\end{tikzpicture}\par\vspace{3mm}
+\textbf{b)}\par\vspace{1mm}
+\raisebox{0pt}[18mm][0pt]{\includegraphics[width=83.4mm]{bilder/gummi-straff.png}}\par\vspace{4mm}
 stark gespannt\\[2mm]
 Der Ton ist \wahl{hoch}{tief}
 \end{minipage}\par
@@ -132,57 +84,30 @@ Je schneller die Schwingung, desto \linie{32mm} der Ton.
 \end{tabular}\par
 \vspace{7mm}
 \aufgabe{6}{Was schwingt? Verbinde.}
-\noindent\begin{tikzpicture}[x=1mm,y=1mm,line join=round,line width=1pt]
-\useasboundingbox (0,-94) rectangle (184.6,2);
-% Gitarre, liegend
-\begin{scope}[shift={(10,-10)}]
-\draw[fill=kopf] (0,0) circle (7.5);
-\draw[fill=kopf] (10,0) circle (5.6);
-\fill[kopf] (0,0) circle (7);\fill[kopf] (10,0) circle (5.1);
-\draw[fill=white] (6.5,0) circle (2.2);
-\draw[fill=kopf] (14.5,-1.4) rectangle (34,1.4);
-\draw[fill=kopf,rounded corners=0.8mm] (33,-2.2) rectangle (39,2.2);
-\draw[line width=0.4pt] (-3,-0.9) -- (34,-0.9) (-3,-0.3) -- (34,-0.3) (-3,0.3) -- (34,0.3) (-3,0.9) -- (34,0.9);
-\draw[line width=0.8pt] (-4,-2.4) -- (-4,2.4);
-\end{scope}
-% Trommel
-\begin{scope}[shift={(24,-34)}]
-\draw[fill=kopf] (-12,4) -- (-12,-6) arc[start angle=180,end angle=360,x radius=12,y radius=3] -- (12,4);
-\draw[fill=white] (0,4) ellipse (12 and 3);
-\draw[line width=0.5pt] (-12,-5) -- (-6,2) -- (0,-8) -- (6,2) -- (12,-5);
-\draw[line width=1.6pt,line cap=round] (-13,11) -- (-5,6);
-\draw[line width=1.6pt,line cap=round] (13,11) -- (5,6);
-\end{scope}
-% Lautsprecher
-\begin{scope}[shift={(24,-58)}]
-\draw[fill=kopf,rounded corners=1.5mm] (-9,-10) rectangle (9,10);
-\draw[fill=white] (0,6) circle (2.2);
-\draw[fill=white] (0,-2.5) circle (5.5);
-\draw[fill=kopf] (0,-2.5) circle (1.8);
-\end{scope}
-% Stimme: Kopf und Hals
-\begin{scope}[shift={(24,-83)}]
-\draw[fill=kopf] (-12,-8) .. controls (-12,-3) and (-7,-2) .. (-3,-2) -- (-3,1) -- (3,1) -- (3,-2) .. controls (7,-2) and (12,-3) .. (12,-8) -- cycle;
-\draw[fill=kopf] (0,5.5) circle (5.5);
-\end{scope}
-\foreach \y/\w in {-10/Gitarre,-34/Trommel,-58/Lautsprecher,-83/Stimme} {
+\noindent\begin{tikzpicture}[x=1mm,y=1mm]
+\useasboundingbox (0,-108) rectangle (184.6,2);
+\foreach \y/\b/\w in {-12/gitarre/Gitarre,-39/trommel/Trommel,-66/lautsprecher/Lautsprecher,-93/singen/Stimme} {
+  \node[inner sep=0] at (20,\y) {\includegraphics[height=23mm]{bilder/\b.png}};
   \node[anchor=west,inner sep=0] at (58,\y) {\w};
   \fill (92,\y) circle (1.1);
 }
-\foreach \y/\w in {-10/das Fell,-34/die Stimmlippen,-58/die Saiten,-83/die Membran} {
+\foreach \y/\w in {-12/das Fell,-39/die Stimmlippen,-66/die Saiten,-93/die Membran} {
   \fill (128,\y) circle (1.1);
   \node[anchor=west,inner sep=0] at (136,\y) {\w};
 }
 \end{tikzpicture}\par
 \vspace{6mm}
-\par\noindent\stern\hspace{2.5mm}\textbf{Für Schnelle: Arbeite \underline{im Heft}.}\par\vspace{2.5mm}
-\begin{tabular}{@{}l@{\hspace{2mm}}p{176mm}@{}}
+\noindent\begin{minipage}[c]{162mm}
+\stern\hspace{2.5mm}\textbf{Für Schnelle: Arbeite \underline{im Heft}.}\par\vspace{2.5mm}
+\begin{tabular}{@{}l@{\hspace{2mm}}p{153mm}@{}}
 \textbf{a)} & Eine Glocke klingt. Du fasst sie fest an. Was passiert? Begründe.\\
-\textbf{b)} & Eine große Trommel klingt tiefer als eine kleine. Welche Trommel schwingt schneller?\\
+\textbf{b)} & Eine große Trommel klingt tiefer als eine kleine. Welche schwingt schneller?\\
 \textbf{c)} & Im Weltall gibt es keine Luft. Kann man dort eine Explosion hören? Begründe.
-\end{tabular}\par\vspace{6mm}
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[c]{20mm}\raggedleft\includegraphics[height=22mm]{bilder/glocke.png}\end{minipage}\par\vspace{6mm}
 \noindent\begin{tikzpicture}[x=1mm,y=1mm]
-\draw[gitter,line width=0.4pt,step=5] (0,0) grid (180,-55);
-\draw[gitter,line width=0.4pt] (0,0) rectangle (180,-55);
+\draw[gitter,line width=0.4pt,step=5] (0,0) grid (180,-40);
+\draw[gitter,line width=0.4pt] (0,0) rectangle (180,-40);
 \end{tikzpicture}
 \end{document}
