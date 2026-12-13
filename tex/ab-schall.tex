@@ -1,79 +1,115 @@
 % !TeX program = xelatex
 \documentclass{article}
+
+\usepackage{iftex}
+\ifPDFTeX\errmessage{Bitte als Compiler XeLaTeX einstellen (Overleaf: Menue > Compiler)}\fi
 \usepackage[a4paper,top=11mm,bottom=10mm,left=12.7mm,right=12.7mm]{geometry}
 \usepackage{fontspec}
+\usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usepackage{graphicx}
 \usetikzlibrary{arrows.meta,shapes.geometric}
+\usepackage[most]{tcolorbox}
 \usepackage{ragged2e}
+
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
+\setlength{\RaggedRightRightskip}{0pt plus 1fil}
 \emergencystretch=3em
-\setmainfont{SourceSans3}[Path=fonts/, Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold]
+
+% Schriften (liegen im Ordner fonts)
+\setmainfont{AtkinsonHyperlegible}[Path=fonts/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold]
+\newfontfamily\titelfont{BricolageGrotesque-ExtraBold}[Path=fonts/, Extension=.ttf]
+
 \renewcommand\normalsize{\fontsize{13}{19}\selectfont}
-\newcommand\klein{\fontsize{11}{14}\selectfont}
+\newcommand\klein{\fontsize{11.25}{15.5}\selectfont}
+
 \definecolor{ink}{HTML}{1F1D1A}
-\definecolor{kopf}{HTML}{E6E6E6}
-\definecolor{feld}{HTML}{C8C8C8}
-\definecolor{gitter}{HTML}{B4B4B4}
-\newcommand\titel[1]{{\bfseries\fontsize{28}{30}\selectfont #1\par}\vspace{2.5mm}\hrule height 1.2pt\vspace{4mm}}
-\newcommand\aufgabe[2]{\par\noindent\begin{tikzpicture}[baseline=(n.base)]
-  \node[circle,fill=ink,text=white,minimum size=7mm,inner sep=0,font=\bfseries\fontsize{12}{12}\selectfont] (n) {#1};
-  \end{tikzpicture}\hspace{2.5mm}\textbf{#2}\par\vspace{2.5mm}}
-\newcommand\stern{\tikz[baseline=-0.6ex]{\node[circle,fill=ink,inner sep=0pt,minimum size=7mm]{};\node[star,star points=5,star point ratio=2.3,fill=white,inner sep=0pt,minimum size=4.4mm]{};}}
-\newcommand\linie[1]{\tikz[baseline=0pt]\draw[line width=0.8pt,draw=ink] (0,-0.9mm) -- (#1,-0.9mm);}
+
+% Seitentitel mit Linie
+\newcommand\titel[1]{%
+  {\titelfont\fontsize{37}{37}\selectfont #1\par}%
+  \vspace{3.5mm}\hrule height 2.25pt\vspace{4mm}}
+
+% Abschnitt mit schwarzer Nummer
+\newcommand\abschnitt[2]{%
+  \par\noindent\begin{tikzpicture}[baseline=(n.base)]
+    \node[circle,fill=ink,text=white,minimum size=9mm,inner sep=0,
+          font=\titelfont\fontsize{14}{14}\selectfont] (n) {#1};
+  \end{tikzpicture}\hspace{3mm}{\titelfont\fontsize{19.5}{22}\selectfont #2}\par\vspace{2.6mm}}
+
+% Abschnitt für Schnelle: Stern statt Nummer
+\newcommand\sternabschnitt[1]{%
+  \par\noindent\begin{tikzpicture}[baseline=-1.7mm]
+    \node[circle,fill=ink,inner sep=0,minimum size=9mm] {};
+    \node[star,star points=5,star point ratio=2.3,fill=white,inner sep=0pt,minimum size=5.6mm] {};
+  \end{tikzpicture}\hspace{3mm}{\titelfont\fontsize{19.5}{22}\selectfont #1}\par\vspace{2.6mm}}
+
+% Merke-Kasten mit Etikett (schwarz, weil das Blatt schwarz-weiß kopiert wird)
+\newtcolorbox{merke}[1][]{enhanced, colback=white, colframe=ink, boxrule=1.9pt, arc=4.8mm,
+  left=4.5mm, right=4.5mm, top=7.5mm, bottom=4.5mm, before skip=6mm, after skip=0mm,
+  before upper=\RaggedRight,
+  overlay={\node[anchor=west,fill=ink,text=white,rounded corners=2.6mm,inner xsep=4mm,inner ysep=1.4mm,
+           font=\titelfont\fontsize{12.75}{12.75}\selectfont] at ([xshift=4mm]frame.north west) {Merke};},
+  #1}
+
+% Lücken und Schreiblinien
+\newcommand\luecke[1][15mm]{\rule[-0.9mm]{#1}{0.8pt}}
 % Zwei Wörter zum Einkreisen
 \newcommand\wahl[2]{\hspace{4mm}#1\hspace{9mm}#2}
+
 \AtBeginDocument{\normalsize\RaggedRight\color{ink}}
+
 \begin{document}
 \titel{Wie entsteht Schall?}
-\noindent\begin{tikzpicture}
-\node[draw=ink,line width=1.4pt,rounded corners=3mm,inner xsep=5mm,inner ysep=4mm,text width=173.6mm,align=left] {%
-{\bfseries\fontsize{18}{20}\selectfont Merke}\par\vspace{6mm}
-Schall entsteht, wenn ein Körper \linie{40mm}.\par\vspace{8mm}
-Der Körper heißt \linie{50mm}.\par\vspace{8mm}
-Die \linie{32mm} leitet den Schall zum \linie{32mm}.\par\vspace{8mm}
-Je stärker die Schwingung, desto \linie{32mm} der Ton.\par\vspace{8mm}
-Je schneller die Schwingung, desto \linie{32mm} der Ton.};
-\end{tikzpicture}
+\begin{merke}[before skip=4mm]
+Schall entsteht, wenn ein Körper \luecke[40mm].\par\vspace{8.5mm}
+Der Körper heißt \luecke[50mm].\par\vspace{8.5mm}
+Die \luecke[32mm] leitet den Schall zum \luecke[32mm].\par\vspace{8.5mm}
+Je stärker die Schwingung, desto \luecke[32mm] der Ton.\par\vspace{8.5mm}
+Je schneller die Schwingung, desto \luecke[32mm] der Ton.
+\end{merke}
 \par\vspace{5mm}
-\aufgabe{1}{Lege die Finger an den Hals und summe. Was spürst du?}
+\abschnitt{1}{Summen}
+Lege die Finger an den Hals und summe. Was spürst du?\par\vspace{1mm}
 \noindent\begin{minipage}[c]{56mm}\includegraphics[height=52mm]{bilder/summen.pdf}\end{minipage}\hfill
-\begin{minipage}[c]{124mm}\linie{124mm}\\[14mm]\linie{124mm}\end{minipage}\par
-\vspace{3.5mm}
-\aufgabe{2}{Kreise ein.}
+\begin{minipage}[c]{124mm}\luecke[124mm]\\[14mm]\luecke[124mm]\end{minipage}\par
+\par\vspace{5mm}
+\abschnitt{2}{Laut und leise}
+Kreise ein.\par\vspace{0.5mm}
 \noindent\begin{minipage}[t]{89mm}
 \textbf{a)} Das Ende wird wenig gedrückt.\strut\par\vspace{1mm}
-\includegraphics[width=87mm]{bilder/lineal-wenig.pdf}\par\vspace{3mm}
+\includegraphics[width=76mm]{bilder/lineal-wenig.pdf}\par\vspace{3mm}
 Das Lineal schwingt \wahl{stark}{schwach}\\[2mm]
 Der Ton ist \wahl{laut}{leise}
 \end{minipage}\hfill
 \begin{minipage}[t]{89mm}
 \textbf{b)} Das Ende wird weit gedrückt.\strut\par\vspace{1mm}
-\includegraphics[width=87mm]{bilder/lineal-weit.pdf}\par\vspace{3mm}
+\includegraphics[width=76mm]{bilder/lineal-weit.pdf}\par\vspace{3mm}
 Das Lineal schwingt \wahl{stark}{schwach}\\[2mm]
 Der Ton ist \wahl{laut}{leise}
 \end{minipage}\par
 \newpage
-\aufgabe{3}{Kreise ein.}
+\abschnitt{3}{Hoch und tief}
+Kreise ein.\par\vspace{0.5mm}
 \noindent\begin{minipage}[t]{89mm}
 \textbf{a)} Das Ende ist lang.\strut\par\vspace{1mm}
-\includegraphics[width=87mm]{bilder/lineal-lang.pdf}\par\vspace{3mm}
+\includegraphics[width=76mm]{bilder/lineal-lang.pdf}\par\vspace{3mm}
 Das Lineal schwingt \wahl{schnell}{langsam}\\[2mm]
 Der Ton ist \wahl{hoch}{tief}
 \end{minipage}\hfill
 \begin{minipage}[t]{89mm}
 \textbf{b)} Das Ende ist kurz.\strut\par\vspace{1mm}
-\includegraphics[width=87mm]{bilder/lineal-kurz.pdf}\par\vspace{3mm}
+\includegraphics[width=76mm]{bilder/lineal-kurz.pdf}\par\vspace{3mm}
 Das Lineal schwingt \wahl{schnell}{langsam}\\[2mm]
 Der Ton ist \wahl{hoch}{tief}
 \end{minipage}\par
-\vspace{3.5mm}
-\aufgabe{4}{Kreise ein.}
+\par\vspace{5mm}
+\abschnitt{4}{Das Gummiband}
+Kreise ein.\par\vspace{0.5mm}
 \noindent\begin{minipage}[t]{89mm}
 \textbf{a)} Das Gummiband ist schwach gespannt.\strut\par\vspace{3mm}
 \hspace{14mm}\raisebox{0pt}[18.5mm][0pt]{\includegraphics[width=55.7mm]{bilder/gummi-locker.pdf}}\par\vspace{3mm}
@@ -84,29 +120,31 @@ Der Ton ist \wahl{hoch}{tief}
 \hspace{1.5mm}\raisebox{0pt}[18.5mm][0pt]{\includegraphics[width=81.2mm]{bilder/gummi-straff.pdf}}\par\vspace{3mm}
 Der Ton ist \wahl{hoch}{tief}
 \end{minipage}\par
-\vspace{7mm}
-\aufgabe{5}{Was schwingt? Verbinde.}
+\par\vspace{5mm}
+\abschnitt{5}{Was schwingt?}
+Verbinde.\par
 \noindent\begin{tikzpicture}[x=1mm,y=1mm]
-\useasboundingbox (0,-83) rectangle (184.6,2);
-\foreach \y/\b/\w in {-10/gitarre/Gitarre,-31/trommel/Trommel,-52/lautsprecher/Lautsprecher,-73/singen/Stimme} {
-  \node[inner sep=0] at (20,\y) {\includegraphics[height=19.5mm]{bilder/\b.pdf}};
+\useasboundingbox (0,-68.5) rectangle (184.6,0);
+\foreach \y/\b/\w in {-9/gitarre/Gitarre,-26/trommel/Trommel,-43/lautsprecher/Lautsprecher,-60/singen/Stimme} {
+  \node[inner sep=0] at (20,\y) {\includegraphics[height=16mm]{bilder/\b.pdf}};
   \node[anchor=west,inner sep=0] at (58,\y) {\w};
   \fill (92,\y) circle (1.1);
 }
-\foreach \y/\w in {-10/das Fell,-31/die Stimmlippen,-52/die Saiten,-73/die Membran} {
+\foreach \y/\w in {-9/das Fell,-26/die Stimmlippen,-43/die Saiten,-60/die Membran} {
   \fill (128,\y) circle (1.1);
   \node[anchor=west,inner sep=0] at (136,\y) {\w};
 }
 \end{tikzpicture}\par
-\vspace{6mm}
+\par\vspace{5mm}
+\sternabschnitt{Für Schnelle}
 \noindent\begin{minipage}[c]{162mm}
-\stern\hspace{2.5mm}\textbf{Für Schnelle: Arbeite \underline{im Heft}.}\par\vspace{2.5mm}
-\begin{tabular}{@{}l@{\hspace{2mm}}p{153mm}@{}}
+Arbeite \underline{im Heft}.\par\vspace{1.5mm}
+\klein\begin{tabular}{@{}l@{\hspace{2mm}}p{153mm}@{}}
 \textbf{a)} & Eine Glocke klingt. Du fasst sie fest an. Was passiert? Begründe.\\
 \textbf{b)} & Eine große Trommel klingt tiefer als eine kleine. Welche schwingt schneller?\\
 \textbf{c)} & Im Weltall gibt es keine Luft. Kann man dort eine Explosion hören? Begründe.
 \end{tabular}
 \end{minipage}\hfill
-\begin{minipage}[c]{20mm}\raggedleft\includegraphics[height=22mm]{bilder/glocke.pdf}\end{minipage}\par
+\begin{minipage}[c]{20mm}\raggedleft\includegraphics[height=20mm]{bilder/glocke.pdf}\end{minipage}\par
 
 \end{document}
