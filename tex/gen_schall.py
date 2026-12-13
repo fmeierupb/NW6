@@ -176,11 +176,28 @@ def svg_zeichnung(b):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {b["w"]} {b["h"]}" width="{b["w"]}" height="{b["h"]}">'
             f'{haut}<path fill="#000" fill-rule="evenodd" d="{b["linien"]}"/></svg>')
 
+# Gummiband um zwei Fingerspitzen wie in der Einführung (gummi() in schall.html): Fingerspitzen aus der Quelle,
+# das Band selbst gezeichnet. w: (x links, x rechts, y), dort läuft das Band außen um die Finger.
+# hinten, vorn: Durchhang der beiden Stränge, dicke: Strichstärke. Der hintere Strang liegt hinter den Fingern.
+GUMMI = {
+    'locker': {'k': 'finger-locker', 'w': (19, 198, 46), 'hinten': 1, 'vorn': 11, 'dicke': 6.5},
+    'straff': {'k': 'finger-straff', 'w': (15, 307, 29), 'hinten': -1, 'vorn': 2, 'dicke': 3.6},
+}
+
+def gummi(o, rahmen):
+    b, (xa, xb, yy) = B[o['k']], o['w']
+    strang = lambda h: (f'<path fill="none" stroke="#000" stroke-width="{o["dicke"]}" stroke-linecap="round" '
+                        f'd="M{xa},{yy} Q{(xa + xb) / 2:.1f},{yy + 2 * h:.1f} {xb},{yy}"/>')
+    x0, y0, x1, y1 = rahmen
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} {y0} {x1 - x0} {y1 - y0}" width="{x1 - x0}" height="{y1 - y0}">'
+            f'{strang(o["hinten"])}<path fill="#fff" d="{b["haut"]}"/><path fill="#000" fill-rule="evenodd" d="{b["linien"]}"/>'
+            f'{strang(o["vorn"])}</svg>')
+
 # Bilder für das Blatt. Lineal lang: 215 Überstand, kurz: 70. Beim Drücken: Ende wenig oder weit nach unten gebogen.
 BLATT = {
     'summen': svg_zeichnung(B['summen']), 'gitarre': svg_zeichnung(B['gitarre']), 'trommel': svg_zeichnung(B['trommel']),
     'lautsprecher': svg_zeichnung(B['lautsprecher']), 'singen': svg_zeichnung(B['singen']), 'glocke': svg_zeichnung(B['glocke']),
-    'gummi-locker': svg_zeichnung(B['gummi-locker']), 'gummi-straff': svg_zeichnung(B['gummi-straff']),
+    'gummi-locker': gummi(GUMMI['locker'], (0, 8, 214, 78)), 'gummi-straff': gummi(GUMMI['straff'], (5, 5, 317, 74)),
     'lineal-wenig': szene(215, d=12, finger=True, pfeil=8, rahmen=(425, 30, 965, 302)),
     'lineal-weit': szene(215, d=40, finger=True, pfeil=30, rahmen=(425, 30, 965, 302)),
     'lineal-lang': szene(215, geist=(-30, 30), rahmen=(330, 46, 840, 302)),
