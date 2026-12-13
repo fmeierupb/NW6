@@ -168,7 +168,7 @@ const LANG = 215, KURZ = 70;   // Überstand des langen und des kurzen Endes, wi
 function summenFig() {
   const k = 'summen-still', sc = 432 / BILD[k][1], x0 = 425, y0 = 4, P = (u, v) => [x0 + u * sc, y0 + v * sc], an = vis('mm');
   // Beim Summen leuchtet der Hals an der Stelle, an der die Finger liegen.
-  let s = bild(k, x0, y0, sc, { unter: an ? `<ellipse class="an" cx="152" cy="216" rx="18" ry="23">${hinher('opacity', 0.3, 1, 0.3)}</ellipse>` : '' });
+  let s = bild(k, x0, y0, sc, { unter: an ? `<ellipse class="an" cx="138.5" cy="211" rx="16" ry="27" transform="rotate(-6 138.5 211)">${hinher('opacity', 0.3, 1, 0.3)}</ellipse>` : '' });
   if (an) { const [mx, my] = P(238, 128), [hx, hy] = P(178, 218); s += tt(mx, my, 'Mmmm …', 'ko', 48, 'start') + wellen(hx, hy, 0, 3); }
   if (vis('s1')) s += satz(470, 'Der Hals zittert.');
   if (vis('s2')) s += satz(525, [['Im Hals '], ['schwingen', 'ko'], [' die Stimmlippen.']]);
