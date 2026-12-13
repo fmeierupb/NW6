@@ -30,8 +30,8 @@ def spur(maske, dx=0.0, dy=0.0):
         teile.append(''.join(d) + 'Z')
     return ''.join(teile)
 
-def zeichnung(r, loeschen=()):
-    """Ganze Zeichnung aus dem Rechteck r, auf ihren Inhalt beschnitten. loeschen: Rechtecke, die leer werden."""
+def raster(r, loeschen=()):
+    """Striche aus dem Rechteck r als Maske, auf ihren Inhalt beschnitten. loeschen: Rechtecke, die leer werden."""
     x0, y0, x1, y1 = r
     big = gross(r)
     dunkel = big < DUNKEL
@@ -40,8 +40,36 @@ def zeichnung(r, loeschen=()):
     ys, xs = np.where(dunkel)
     m = 4 * S
     ya, yb, xa, xb = max(ys.min() - m, 0), ys.max() + m + 1, max(xs.min() - m, 0), xs.max() + m + 1
-    dunkel = dunkel[ya:yb, xa:xb]
+    return dunkel[ya:yb, xa:xb]
+
+def als_bild(dunkel):
     return {'w': round(dunkel.shape[1] / S, 1), 'h': round(dunkel.shape[0] / S, 1), 'linien': spur(dunkel)}
+
+def zeichnung(r, loeschen=()):
+    """Ganze Zeichnung aus dem Rechteck r, auf ihren Inhalt beschnitten."""
+    return als_bild(raster(r, loeschen))
+
+# Die folgenden Helfer rechnen in den Maßen der beschnittenen Zeichnung (so wie sie in der Einführung liegt).
+def flut(dunkel, saat, schluss=()):
+    """Fläche um den Punkt saat, begrenzt von den Strichen. schluss: Hilfslinien, die Lücken in den Strichen schließen."""
+    zu = dunkel.astype(np.uint8).copy()
+    P = lambda p: (int(round(p[0] * S)), int(round(p[1] * S)))
+    for p, q in schluss: cv2.line(zu, P(p), P(q), 1, 3)
+    n, lab = cv2.connectedComponents((1 - zu).astype(np.uint8), connectivity=4)
+    px, py = P(saat)
+    assert lab[py, px] != 0, f'Saatpunkt {saat} liegt auf einem Strich'
+    f = lab == lab[py, px]
+    assert not (f[0].any() or f[-1].any() or f[:, 0].any() or f[:, -1].any()), f'Fläche um {saat} läuft aus'
+    return f
+
+def ellipse(form, cx, cy, rx, ry):
+    yy, xx = np.mgrid[0:form[0], 0:form[1]] / S
+    return ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 < 1
+
+def vieleck(form, punkte):
+    m = np.zeros(form, np.uint8)
+    cv2.fillPoly(m, [np.array([[round(x * S), round(y * S)] for x, y in punkte], np.int32)], 1)
+    return m > 0
 
 def figur(r, schluss, saat, abstand=3.8):
     """Eine Hand oder ein Finger aus dem Rechteck r, freigestellt.
@@ -92,6 +120,42 @@ B = {
     'finger-locker': figur((84, 396, 304, 474), [], [(109, 451), (273, 451), (113, 421), (268, 420)]),
     'finger-straff': figur((414, 402, 738, 476), [], [(440, 453), (710, 453), (440, 422), (710, 423)]),
 }
+
+# ---------- Was in der Einführung selbst schwingt ----------
+# Trommel: die Fläche des Fells, begrenzt vom Spannreifen und den Schlägeln. Hinten ist der Reifen an den Schlägeln offen.
+_tr = raster((1175, 342, 1524, 634))
+FELL = flut(_tr, (160, 128), [((87, 95), (118, 88)), ((192, 87), (222, 93))])
+# Lautsprecher: Membran und Kalotte liegen innerhalb der Sicke. Ihre Striche werden vom Gehäuse getrennt, damit sie sich
+# bewegen können. MEMBRAN ist ihre Mitte, die Ellipse liegt in der Lücke zwischen Sicke und Membranrand.
+MEMBRAN = (106.0, 124.2)
+_ls = raster((73, 668, 312, 967))
+_innen = ellipse(_ls.shape, *MEMBRAN, 81.5, 85.5)
+assert not (_ls & (cv2.dilate(_innen.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & ~_innen).any(), 'Ellipse schneidet Striche'
+def _membranflaeche():
+    zu = (_ls | ~_innen).astype(np.uint8)
+    n, lab = cv2.connectedComponents((1 - zu).astype(np.uint8), connectivity=4)
+    ring = lab == lab[int(124.2 * S), int(27 * S)]          # die Lücke zwischen Sicke und Membranrand
+    return _innen & ~ring
+# Gitarre: Schallloch, Griffbrett und Saiten kommen heraus. Die Einführung zeichnet sie selbst, damit die Saiten schwingen.
+# Griffbrett: Ecken am Schallloch oben, am Sattel oben, am Sattel unten, am Schallloch unten. Steg: rechte Außenkante.
+GIT = {'loch': (147.5, 149.0, 30.0), 'brett': [(160, 120.5), (289.5, 39.5), (300, 59.5), (180, 147)],
+       'steg': [(80, 171.5), (98.3, 198)], 'sattel': [(290.7, 42.5), (299.3, 57.5)]}
+def _rand(p, q, a):                     # die Strecke p-q um a nach links (in Laufrichtung) versetzt
+    dx, dy = q[0] - p[0], q[1] - p[1]; l = math.hypot(dx, dy)
+    return (p[0] + a * dy / l, p[1] - a * dx / l), (q[0] + a * dy / l, q[1] - a * dx / l)
+_gi = raster((775, 335, 1164, 655))
+_b = GIT['brett']
+# Rand um das Griffbrett, der mit herauskommt. Am Sattel oben breiter: Dort liegt der Strich der Vorlage weiter außen.
+_o1 = _rand(_b[0], _b[1], 2.4)[0]; _o2 = _rand(_b[0], _b[1], 5.0)[1]; _u1, _u2 = _rand(_b[2], _b[3], 2.4)
+_weg = (vieleck(_gi.shape, [_o1, _o2, _u1, _u2]) | ellipse(_gi.shape, GIT['loch'][0], GIT['loch'][1], 32, 32)
+        | vieleck(_gi.shape, [(78.8, 167), (100.3, 199), (133, 178), (119, 145)]))
+TEILE = {
+    'fell': spur(cv2.erode(FELL.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0),
+    'membran': spur(_ls & _innen),
+    'membranflaeche': spur(_membranflaeche()),
+}
+B['gitarre-leer'] = als_bild(_gi & ~_weg)
+B['ls-kasten'] = als_bild(_ls & ~_innen)
 
 # ---------- Tisch und Lineal ----------
 # Alle Maße in Pixeln der Quelle, damit die flache Hand an ihrem Platz bleibt (ihr Ausschnitt beginnt bei HAND).
@@ -204,13 +268,17 @@ BLATT = {
     'lineal-kurz': szene(70, geist=(-12, 12), rahmen=(330, 46, 840, 302)),
 }
 # Was die Einführung braucht: Zeichnungen und die Maße von Tisch und Lineal
-EINF = ['summen-still', 'gitarre', 'trommel', 'lautsprecher', 'profil', 'hand-flach', 'hand-zeige', 'finger-locker', 'finger-straff']
+EINF = ['summen-still', 'gitarre-leer', 'trommel', 'ls-kasten', 'profil', 'hand-flach', 'hand-zeige', 'finger-locker', 'finger-straff']
 
 def js_block():
     z = ['// BILDDATEN-ANFANG: erzeugt von tex/gen_schall.py aus tex/bilder/quelle.png, nicht von Hand ändern',
          '// Strichzeichnungen: [Breite, Höhe, Striche, Fläche dahinter (nur bei Händen und Fingern)]', 'const BILD = {']
     z += [f"  '{k}': [{B[k]['w']}, {B[k]['h']}, '{B[k]['linien']}', '{B[k].get('haut', '')}']," for k in EINF]
-    z += ['};', '// Tisch und Lineal in den Maßen der Quelle: Die flache Hand liegt bei HAND, die Tischkante bei XP.',
+    z += ['};', '// Teile, die selbst schwingen, in den Maßen ihrer Zeichnung: Fläche des Trommelfells, Striche und Fläche der Membran',
+          'const TEILE = {'] + [f"  '{k}': '{v}'," for k, v in TEILE.items()]
+    z += ['};', '// Gitarre: Schallloch [x, y, r], Ecken des Griffbretts, Enden der äußeren Saiten an Steg und Sattel. MEMBRAN: Mitte der Membran',
+          'const GIT = ' + json.dumps(GIT) + ', MEMBRAN = ' + json.dumps(MEMBRAN) + ';']
+    z += ['// Tisch und Lineal in den Maßen der Quelle: Die flache Hand liegt bei HAND, die Tischkante bei XP.',
           'const SZ = ' + json.dumps({'HAND': HAND, 'YF': YF, 'YN': YN, 'YU': YU, 'XP': XP, 'LANG': LANG, 'TEIL': TEIL,
                                       'TISCH': TISCH, 'HOLZ': HOLZ}) + ';', '// BILDDATEN-ENDE']
     return '\n'.join(z)
