@@ -1,5 +1,5 @@
 // Eigener Cache-Präfix, damit andere Werkzeuge unter derselben Adresse unberührt bleiben.
-const CACHE = 'nw6-840a3dd7';
+const CACHE = 'nw6-ff102e9e';
 // Alles, was beim ersten Aufruf in den Speicher kommt.
 const FILES = [
   './',
