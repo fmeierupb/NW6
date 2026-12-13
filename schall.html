@@ -40,6 +40,8 @@ svg .ts{fill:var(--ts);font:600 24px system-ui,sans-serif}
 /* Orange: Stärke der Schwingung (laut, leise) und alles, was schwingt. Blau: Schnelligkeit (hoch, tief) und die Luft. */
 svg .ko{fill:var(--c2)}
 svg .kb{fill:var(--c1)}
+/* Grün: die Wörter, die im Merkkasten auf dem Blatt in die Lücken kommen */
+svg .kg{fill:var(--c3)}
 /* Strichzeichnungen: Striche in Textfarbe, Hände und Finger mit einer Fläche in Hintergrundfarbe, damit sie verdecken, was unter ihnen liegt */
 svg .strich{fill:var(--fg)}
 svg .haut{fill:var(--bg)}
@@ -343,10 +345,10 @@ function gummiFig() {
 
 // ---------- Folie 8: Merkkasten ----------
 const MZ = [
-  [[150, [['Schall entsteht, wenn ein Körper '], ['schwingt', 'ko'], ['.']]], [200, 'Der Körper heißt Schallquelle.']],
-  [[270, [['Die '], ['Luft', 'kb'], [' leitet den Schall zum Ohr.']]], [320, 'Das Ohr ist der Schallempfänger.']],
-  [[390, [['Je '], ['stärker', 'ko'], [' die Schwingung, desto '], ['lauter', 'ko'], [' der Ton.']]]],
-  [[460, [['Je '], ['schneller', 'kb'], [' die Schwingung, desto '], ['höher', 'kb'], [' der Ton.']]]]
+  [[150, [['Schall entsteht, wenn ein Körper '], ['schwingt', 'kg'], ['.']]], [200, [['Der Körper heißt '], ['Schallquelle', 'kg'], ['.']]]],
+  [[270, [['Die '], ['Luft', 'kg'], [' leitet den Schall zum '], ['Ohr', 'kg'], ['.']]], [320, 'Das Ohr ist der Schallempfänger.']],
+  [[390, [['Je stärker die Schwingung, desto '], ['lauter', 'kg'], [' der Ton.']]]],
+  [[460, [['Je schneller die Schwingung, desto '], ['höher', 'kg'], [' der Ton.']]]]
 ];
 function merkFig() {
   let s = `<rect class="merkbox" x="20" y="10" width="1160" height="500" rx="16"/>` + tt(52, 70, 'Wie entsteht Schall?', 'tmh', 52, 'start');
