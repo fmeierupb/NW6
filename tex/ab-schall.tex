@@ -75,16 +75,7 @@ Der Ton ist \wahl{hoch}{tief}
 Der Ton ist \wahl{hoch}{tief}
 \end{minipage}\par
 \newpage
-\aufgabe{5}{Setze ein: Luft, Ohr, Schallquelle, schwingt, lauter, höher}
-\begin{tabular}{@{}l@{}}
-Schall entsteht, wenn ein Körper \linie{40mm}.\\[5mm]
-Der Körper heißt \linie{50mm}.\\[5mm]
-Die \linie{32mm} leitet den Schall zum \linie{32mm}.\\[5mm]
-Je stärker die Schwingung, desto \linie{32mm} der Ton.\\[5mm]
-Je schneller die Schwingung, desto \linie{32mm} der Ton.
-\end{tabular}\par
-\vspace{7mm}
-\aufgabe{6}{Was schwingt? Verbinde.}
+\aufgabe{5}{Was schwingt? Verbinde.}
 \noindent\begin{tikzpicture}[x=1mm,y=1mm]
 \useasboundingbox (0,-108) rectangle (184.6,2);
 \foreach \y/\b/\w in {-12/gitarre/Gitarre,-39/trommel/Trommel,-66/lautsprecher/Lautsprecher,-93/singen/Stimme} {
@@ -108,7 +99,18 @@ Je schneller die Schwingung, desto \linie{32mm} der Ton.
 \end{minipage}\hfill
 \begin{minipage}[c]{20mm}\raggedleft\includegraphics[height=22mm]{bilder/glocke.pdf}\end{minipage}\par\vspace{6mm}
 \noindent\begin{tikzpicture}[x=1mm,y=1mm]
-\draw[gitter,line width=0.4pt,step=5] (0,0) grid (180,-40);
-\draw[gitter,line width=0.4pt] (0,0) rectangle (180,-40);
+\draw[gitter,line width=0.4pt,step=5] (0,0) grid (180,-20);
+\draw[gitter,line width=0.4pt] (0,0) rectangle (180,-20);
+\end{tikzpicture}
+\par\vspace{5mm}
+\noindent\begin{tikzpicture}
+\node[draw=ink,line width=1.4pt,rounded corners=3mm,inner xsep=5mm,inner ysep=4mm,text width=173.6mm,align=left] {%
+{\bfseries\fontsize{18}{20}\selectfont Merke}\par\vspace{2mm}
+Setze ein: Luft, Ohr, Schallquelle, schwingt, lauter, höher\par\vspace{6mm}
+Schall entsteht, wenn ein Körper \linie{40mm}.\par\vspace{6.5mm}
+Der Körper heißt \linie{50mm}.\par\vspace{6.5mm}
+Die \linie{32mm} leitet den Schall zum \linie{32mm}.\par\vspace{6.5mm}
+Je stärker die Schwingung, desto \linie{32mm} der Ton.\par\vspace{6.5mm}
+Je schneller die Schwingung, desto \linie{32mm} der Ton.};
 \end{tikzpicture}
 \end{document}
