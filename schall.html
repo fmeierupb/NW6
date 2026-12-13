@@ -61,19 +61,14 @@ svg .luft{fill:var(--c1)}
 svg .kasten{fill:var(--bg);stroke:var(--fg);stroke-width:4.5;stroke-linejoin:round}
 svg .mem{fill:var(--bg);stroke:var(--fg);stroke-width:4}
 svg .mem.an{fill:var(--c2);fill-opacity:.4;stroke:var(--c2)}
-/* Wasser-Overlay: Wasser blau wie die Luft, der Korken orange wie alles, was schwingt */
-svg .ovh{fill:#000;fill-opacity:.42}
-svg .ovp{fill:var(--bg);stroke:var(--line);stroke-width:3}
-svg .ovs{fill:#000;fill-opacity:.25}
-svg .ovx{fill:var(--btn);stroke:var(--line);stroke-width:3}
-svg .ovxl{stroke:var(--fg);stroke-width:4.5;stroke-linecap:round}
-svg .ovl{stroke:var(--line);stroke-width:3}
+/* Umblendung zum Teich: Wasser blau wie die Luft */
 svg .wasser{fill:var(--c1);fill-opacity:.18}
-svg .wo{fill:none;stroke:var(--c1);stroke-width:4;stroke-linejoin:round}
 svg .ring{fill:none;stroke:var(--c1);stroke-width:5}
-svg .kork{fill:var(--c2)}
-svg .stein{fill:var(--mut)}
+svg .stein{fill:var(--mut);stroke:var(--fg);stroke-width:3.5;stroke-linejoin:round}
+svg .steinl{fill:none;stroke:var(--fg);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
 svg .wk{fill:none;stroke:var(--c1);stroke-width:3.5;stroke-linecap:round}
+svg .wka{fill:var(--c1)}
+svg .wkl{stroke:#fff}
 svg .merkbox{fill:rgba(18,161,80,.08);stroke:var(--c3);stroke-width:3}
 </style>
 </head>
@@ -233,80 +228,53 @@ const quellenHit = p => p.y > 547 ? 's2' : p.y > 480 ? 's1' : QUELLEN[p.x < 400 
 // ---------- Folie 4: Von der Schallquelle zum Ohr ----------
 // Pseudozufall, damit die Luftteilchen bei jedem Zeichnen an derselben Stelle liegen
 const pz = i => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
+// Der Knopf unten rechts blendet um: Aus dem Lautsprecher wird ein Stein, aus der Luft ein Teich, über den sich die Wellen
+// ausbreiten. Nochmal drücken blendet zurück. wasserBlende ist nur beim ersten Zeichnen nach dem Umschalten gesetzt.
+let wasser = false, wasserBlende = false;
+const QX = 170, QY = 275, WL = 200, WT = 0.8;   // Mitte der Kreiswellen, Wellenlänge, Schwingungsdauer (Luft und Wasser gleich)
+const blende = (an, s) => wasserBlende ? `<g opacity="${an ? 0 : 1}">${s}<animate attributeName="opacity" values="${an ? '0;1' : '1;0'}" dur="0.9s" fill="freeze"/></g>` : (an ? s : '');
 function sendFig() {
-  const q = vis('q'), l = vis('l'), o = vis('o'), T = 0.8;
+  const q = vis('q'), l = vis('l'), o = vis('o');
   // Lautsprecher schräg von der Seite: links die Seitenwand, rechts schmal die Vorderseite mit der Membran. Sie zeigt zum Ohr.
-  let s = `<rect class="kasten" x="56" y="386" width="24" height="14"/><rect class="kasten" x="128" y="386" width="24" height="14"/>` +
+  let ls = `<rect class="kasten" x="56" y="386" width="24" height="14"/><rect class="kasten" x="128" y="386" width="24" height="14"/>` +
     `<path class="kasten" d="M40,146H172V388H40Z"/><path class="kasten" d="M172,146L204,162V404L172,388Z"/>`;
   const mem = `<ellipse class="mem${q ? ' an' : ''}" rx="9" ry="86" transform="translate(188,275) skewY(27)"/>`;
-  s += q ? `<g>${mem}${schieb(4, T)}</g>` : mem;
-  // Luftteilchen. Jedes schwingt hin und her, weiter rechts etwas später: So läuft die Schwingung zum Ohr.
-  let i = 0;
+  ls += q ? `<g>${mem}${schieb(4, WT)}</g>` : mem;
+  // Luftteilchen. Jedes schwingt in Richtung von der Schallquelle weg und zurück, weiter weg etwas später:
+  // So laufen Kreiswellen zum Ohr.
+  let luft = '', i = 0;
   for (let x = 250; x <= 900; x += 32) for (let y = 160; y <= 380; y += 31) {
     const px = x + (pz(i) - 0.5) * 6, py = y + (pz(i + 999) - 0.5) * 10; i++;
     const dot = `<circle class="luft" cx="${f1(px)}" cy="${f1(py)}" r="6"/>`;
-    s += l ? `<g>${dot}${schieb(16, T, ((px - 250) / 260 % 1) * T - T)}</g>` : dot;
+    if (!l) { luft += dot; continue; }
+    const r = Math.hypot(px - QX, py - QY), ux = (px - QX) / r * 14, uy = (py - QY) / r * 14;
+    luft += `<g>${dot}<animateTransform attributeName="transform" type="translate" values="${f1(-ux)},${f1(-uy)};${f1(ux)},${f1(uy)};${f1(-ux)},${f1(-uy)}" ` +
+      `dur="${WT}s" begin="${((r / WL % 1) * WT - WT).toFixed(3)}s" ${SIN}/></g>`;
   }
+  // Der Teich mit dem Stein, von oben. Die Wellen laufen mit derselben Wellenlänge und Geschwindigkeit wie in der Luft.
+  const n = 5;
+  let teich = `<clipPath id="teich"><rect x="24" y="128" width="900" height="294" rx="70"/></clipPath><rect class="wasser" x="24" y="128" width="900" height="294" rx="70"/>` +
+    `<g clip-path="url(#teich)">` + Array.from({ length: n }, (_, k) => `<circle class="ring" cx="${QX}" cy="${QY}" r="20">` +
+      `<animate attributeName="r" values="20;${20 + n * WL}" dur="${n * WT}s" begin="${-k * WT}s" repeatCount="indefinite"/>` +
+      `<animate attributeName="opacity" values="1;0.25" dur="${n * WT}s" begin="${-k * WT}s" repeatCount="indefinite"/></circle>`).join('') + '</g>';
+  const stein = `<path class="stein" d="M${QX - 44},${QY + 8}l14,-32l36,-14l30,10l16,26l-8,30l-34,16l-38,-6Z"/>` +
+    `<path class="steinl" d="M${QX - 22},${QY - 14}l22,-9l20,7"/>`;
+  let s = blende(wasser, teich) + blende(!wasser, ls) + blende(!wasser, luft) + blende(wasser, stein);
   // Kopf im Profil, Blick zur Schallquelle. Das Ohr leuchtet, sobald es als Schallempfänger aufgedeckt ist.
   const sc = 300 / BILD.profil[1];
   s += bild('profil', 1194 - BILD.profil[0] * sc, 112, sc, { unter: o ? `<ellipse class="an" cx="161" cy="158" rx="29" ry="43">${hinher('opacity', 0.3, 1, 0.4)}</ellipse>` : '' });
-  if (q || l) s += zeitlupe();
-  if (q) s += tt(122, 445, 'Schallquelle', 'tx', 34);
-  if (l) s += tt(575, 445, '<tspan class="kb">Luft</tspan>', 'tx', 34);
+  if (q || l || wasser) s += zeitlupe();
+  if (q) s += tt(122, 445, wasser ? 'Stein' : 'Schallquelle', 'tx', 34);
+  if (l) s += tt(575, 445, `<tspan class="kb">${wasser ? 'Wasser' : 'Luft'}</tspan>`, 'tx', 34);
   if (o) s += tt(1045, 445, 'Schallempfänger', 'tx', 34);
   if (vis('s')) s += satz(530, [['Die '], ['Luft', 'kb'], [' leitet den Schall zum Ohr.']]);
-  // Knopf unten rechts: öffnet den Vergleich mit dem Wasser
-  s += `<rect class="wk" x="1112" y="482" width="72" height="62" rx="14"/>` +
-    [503, 523].map(y => `<path class="wk" d="M1124,${y}q8,-8 16,0t16,0t16,0"/>`).join('');
-  if (vis('w1') || vis('w2')) s += wasserFig();
+  // Knopf unten rechts: Wellen auf dem Wasser, im Wassermodus gefüllt
+  s += `<rect class="wk${wasser ? ' wka' : ''}" x="1112" y="482" width="72" height="62" rx="14"/>` +
+    [503, 523].map(y => `<path class="wk${wasser ? ' wkl' : ''}" d="M1124,${y}q8,-8 16,0t16,0t16,0"/>`).join('');
+  wasserBlende = false;
   return s;
 }
-// Vergleich mit dem Wasser, als Fenster über der Folie. Links die Welle von der Seite: Der Korken hüpft nur auf und ab,
-// die Welle läuft weiter wie der Schall durch die Luft. Rechts von oben: Vom Stein laufen die Wellen nach außen.
-// Das Fenster ist um OVS verkleinert, damit die Folie ringsum abgedunkelt sichtbar bleibt. Das X oben rechts schließt es.
-const OVS = 0.86, ovIn = p => ({ x: 600 + (p.x - 600) / OVS, y: 280 + (p.y - 280) / OVS });
-function wasserFig() {
-  let s = `<rect class="ovh" x="0" y="0" width="${W}" height="560"/><g transform="translate(${600 * (1 - OVS)},${280 * (1 - OVS)}) scale(${OVS})">` +
-    `<rect class="ovs" x="24" y="18" width="1172" height="548" rx="26"/>` +
-    `<rect class="ovp" x="14" y="6" width="1172" height="548" rx="26"/>` + tt(W / 2, 50, 'Wie eine Welle auf dem Wasser', 'tmh', 40) +
-    `<circle class="ovx" cx="1136" cy="52" r="28"/><path class="ovxl" d="M1124,40l24,24M1148,40l-24,24"/>` +
-    `<line class="ovl" x1="600" y1="96" x2="600" y2="530"/>`;
-  if (vis('w1')) {
-    const L = 200, A = 26, Y0 = 290, T = 1.6, XK = 310, sy = x => Y0 + A * Math.sin(2 * Math.PI * x / L);
-    let ob = '';
-    for (let x = 50 - L; x <= 570 + 4; x += 5) ob += (ob ? 'L' : 'M') + f1(x) + ',' + f1(sy(x));
-    // Die Welle läuft nach rechts: Das Wasser wird in einer Schwingungsdauer um eine Wellenlänge verschoben
-    const lauf = `<animateTransform attributeName="transform" type="translate" values="0,0;${L},0" dur="${T}s" repeatCount="indefinite"/>`;
-    s += `<clipPath id="wc1"><rect x="50" y="150" width="520" height="270" rx="18"/></clipPath>` +
-      `<g clip-path="url(#wc1)"><g>${lauf}<path class="wasser" d="${ob}L574,430L${50 - L},430Z"/><path class="wo" d="${ob}"/></g></g>`;
-    // Der Korken folgt der Wasseroberfläche an seinem Platz
-    const n = 24, hub = Array.from({ length: n + 1 }, (_, i) => '0,' + f1(sy(XK - L * i / n) - Y0)).join(';');
-    s += `<g><circle class="kork" cx="${XK}" cy="${Y0 - 8}" r="17"/><animateTransform attributeName="transform" type="translate" values="${hub}" dur="${T}s" repeatCount="indefinite"/></g>`;
-    s += `<path class="pf" d="M${XK + 52},${Y0 - 40}V${Y0 + 40}"/><path class="pfs" d="M${XK + 52},${Y0 - 54}l-10,16h20Z M${XK + 52},${Y0 + 54}l-10,-16h20Z"/>`;
-    s += `<path class="tl" style="stroke-width:4" d="M110,206H500"/><path class="strich" d="M516,206l-20,-11v22Z"/>`;
-    s += satz(462, [['Der Korken hüpft '], ['auf und ab', 'ko'], ['.']], 30, 310) + satz(508, [['Die '], ['Welle', 'kb'], [' läuft weiter.']], 30, 310);
-  }
-  if (vis('w2')) {
-    const cx = 890, cy = 262, T = 2.4;
-    s += `<clipPath id="wc2"><rect x="650" y="112" width="480" height="300" rx="30"/></clipPath><rect class="wasser" x="650" y="112" width="480" height="300" rx="30"/>` +
-      `<g clip-path="url(#wc2)">` + [0, 1, 2, 3].map(i => `<circle class="ring" cx="${cx}" cy="${cy}" r="8">` +
-        `<animate attributeName="r" values="8;260" dur="${T}s" begin="${-i * T / 4}s" repeatCount="indefinite"/>` +
-        `<animate attributeName="opacity" values="1;0" dur="${T}s" begin="${-i * T / 4}s" repeatCount="indefinite"/></circle>`).join('') + '</g>' +
-      `<path class="stein" d="M${cx - 13},${cy + 3}l6,-11l12,-3l9,7l-2,11l-12,5Z"/>`;
-    s += satz(462, 'Ein Stein fällt ins Wasser.', 30, 890) + satz(508, [['Die '], ['Wellen', 'kb'], [' laufen nach außen.']], 30, 890);
-  }
-  return s + '</g>';
-}
-// Ist das Fenster offen, gehört jeder Tipp dorthin: links die Welle von der Seite, rechts der Stein.
-// Das X oder ein Tipp neben das Fenster schließt es (zu).
-function sendHit(p) {
-  if (vis('w1') || vis('w2')) {
-    const q = ovIn(p);
-    if (q.x < 14 || q.x > 1186 || q.y < 6 || q.y > 554 || Math.hypot(q.x - 1136, q.y - 52) < 40) return 'zu';
-    return q.x < 600 ? 'w1' : 'w2';
-  }
-  return p.x > 1100 && p.y > 470 ? 'w1' : p.y > 500 ? 's' : p.x < 228 ? 'q' : p.x < 925 ? 'l' : 'o';
-}
+const sendHit = p => p.x > 1100 && p.y > 470 ? 'wasser' : p.y > 500 ? 's' : p.x < 228 ? 'q' : p.x < 925 ? 'l' : 'o';
 
 // ---------- Folien 5 bis 7: zwei Fälle nebeneinander ----------
 // Unter jedem Bild zwei Zeilen: wie es schwingt und wie der Ton klingt. Links die Teile a und la, rechts b und lb.
@@ -393,7 +361,7 @@ const STEPS = [
   { t: 'Wie entsteht Schall?', vb: [W, 560], parts: ['mm', 's1', 's2'], hit: p => p.y > 497 ? 's2' : p.y > 445 ? 's1' : 'mm', fig: summenFig },
   { t: 'Das Lineal an der Tischkante', vb: [W, 560], parts: ['los', 's1', 's2'], hit: p => p.y > 497 ? 's2' : p.y > 445 ? 's1' : 'los', fig: linealFig },
   { t: 'Was schwingt hier?', vb: [W, 600], parts: ['g', 'tr', 'ls', 's1', 's2'], hit: quellenHit, fig: quellenFig },
-  { t: 'Von der Schallquelle zum Ohr', vb: [W, 560], parts: ['q', 'l', 'o', 's', 'w1', 'w2'], hit: sendHit, fig: sendFig },
+  { t: 'Von der Schallquelle zum Ohr', vb: [W, 560], parts: ['q', 'l', 'o', 's'], hit: sendHit, fig: sendFig },
   { t: 'Laut und leise', vb: [W, 580], parts: ['a', 'la', 'b', 'lb', 's'], hit: zweiHit(424, 505), fig: lautFig },
   { t: 'Hoch und tief', vb: [W, 615], parts: ['a', 'la', 'b', 'lb', 's1', 's2'], hit: zweiHit(424, 495, 557), fig: hochFig },
   { t: 'Das Gummiband', vb: [W, 484], parts: ['a', 'la', 'b', 'lb', 's'], hit: zweiHit(330, 402), fig: gummiFig },
@@ -422,7 +390,7 @@ function render() {
 // end: beim Zurückgehen auf der vorigen Folie mit allen Teilen aufgedeckt landen
 function go(d, end) {
   const n = step + d; if (n < 0 || n >= STEPS.length) return;
-  step = n; opened = new Set(end ? STEPS[step].parts : []);
+  step = n; opened = new Set(end ? STEPS[step].parts : []); wasser = false;
   render();
 }
 // Zurück nimmt immer nur einen Teil zurück. Erst am Anfang einer Folie geht es zur vorigen.
@@ -450,7 +418,7 @@ function svgPt(e) {
 document.addEventListener('pointerdown', e => {
   if (!e.target.closest || !e.target.closest('#fig')) return;
   const k = STEPS[step].hit(svgPt(e));
-  if (k === 'zu') { opened.delete('w1'); opened.delete('w2'); render(); return; }
+  if (k === 'wasser') { wasser = !wasser; wasserBlende = true; render(); return; }
   if (k) { if (opened.has(k)) opened.delete(k); else opened.add(k); render(); }
 });
 render();
