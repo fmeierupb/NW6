@@ -64,6 +64,7 @@ svg .mem.an{fill:var(--c2);fill-opacity:.4;stroke:var(--c2)}
 /* Umblendung zum Teich: Wasser blau wie die Luft */
 svg .wasser{fill:var(--c1);fill-opacity:.18}
 svg .ring{fill:none;stroke:var(--c1);stroke-width:5}
+svg .rl{stroke-width:4.5;stroke-opacity:.75}
 svg .stein{fill:var(--mut);stroke:var(--fg);stroke-width:3.5;stroke-linejoin:round}
 svg .steinl{fill:none;stroke:var(--fg);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
 svg .wk{fill:none;stroke:var(--c1);stroke-width:3.5;stroke-linecap:round}
@@ -251,12 +252,15 @@ function sendFig() {
     luft += `<g>${dot}<animateTransform attributeName="transform" type="translate" values="${f1(-ux)},${f1(-uy)};${f1(ux)},${f1(uy)};${f1(-ux)},${f1(-uy)}" ` +
       `dur="${WT}s" begin="${((r / WL % 1) * WT - WT).toFixed(3)}s" ${SIN}/></g>`;
   }
-  // Der Teich mit dem Stein, von oben. Die Wellen laufen mit derselben Wellenlänge und Geschwindigkeit wie in der Luft.
-  const n = 5;
-  let teich = `<clipPath id="teich"><rect x="24" y="128" width="900" height="294" rx="70"/></clipPath><rect class="wasser" x="24" y="128" width="900" height="294" rx="70"/>` +
-    `<g clip-path="url(#teich)">` + Array.from({ length: n }, (_, k) => `<circle class="ring" cx="${QX}" cy="${QY}" r="20">` +
-      `<animate attributeName="r" values="20;${20 + n * WL}" dur="${n * WT}s" begin="${-k * WT}s" repeatCount="indefinite"/>` +
-      `<animate attributeName="opacity" values="1;0.25" dur="${n * WT}s" begin="${-k * WT}s" repeatCount="indefinite"/></circle>`).join('') + '</g>';
+  // Kreiswellen um die Quelle. Sie liegen dort, wo die Luftteilchen gerade am dichtesten sind (eine Viertelwelle hinter
+  // der Phase der Teilchen), und laufen mit derselben Wellenlänge und Geschwindigkeit wie auf dem Teich.
+  const n = 5, dt = ((-WL / 4 - 20) / WL % 1 + 1) % 1 * WT;
+  const ringe = (id, cls, an) => `<g clip-path="url(#${id})">` + Array.from({ length: n }, (_, k) => `<circle class="${cls}" cx="${QX}" cy="${QY}" r="20">` +
+    (an ? `<animate attributeName="r" values="20;${20 + n * WL}" dur="${n * WT}s" begin="${(-k * WT - dt).toFixed(3)}s" repeatCount="indefinite"/>` +
+      `<animate attributeName="opacity" values="1;0.25" dur="${n * WT}s" begin="${(-k * WT - dt).toFixed(3)}s" repeatCount="indefinite"/>` : '') + `</circle>`).join('') + '</g>';
+  if (l) luft = `<clipPath id="luftc"><rect x="236" y="146" width="678" height="248" rx="20"/></clipPath>` + ringe('luftc', 'ring rl', 1) + luft;
+  // Der Teich mit dem Stein, von oben
+  let teich = `<clipPath id="teich"><rect x="24" y="128" width="900" height="294" rx="70"/></clipPath><rect class="wasser" x="24" y="128" width="900" height="294" rx="70"/>` + ringe('teich', 'ring', 1);
   const stein = `<path class="stein" d="M${QX - 44},${QY + 8}l14,-32l36,-14l30,10l16,26l-8,30l-34,16l-38,-6Z"/>` +
     `<path class="steinl" d="M${QX - 22},${QY - 14}l22,-9l20,7"/>`;
   let s = blende(wasser, teich) + blende(!wasser, ls) + blende(!wasser, luft) + blende(wasser, stein);
