@@ -61,6 +61,17 @@ svg .luft{fill:var(--c1)}
 svg .kasten{fill:var(--bg);stroke:var(--fg);stroke-width:4.5;stroke-linejoin:round}
 svg .mem{fill:var(--bg);stroke:var(--fg);stroke-width:4}
 svg .mem.an{fill:var(--c2);fill-opacity:.4;stroke:var(--c2)}
+/* Wasser-Overlay: Wasser blau wie die Luft, der Korken orange wie alles, was schwingt */
+svg .ovh{fill:var(--bg);fill-opacity:.8}
+svg .ovp{fill:var(--bg);stroke:var(--line);stroke-width:3}
+svg .ovs{fill:var(--fg);fill-opacity:.08}
+svg .ovl{stroke:var(--line);stroke-width:3}
+svg .wasser{fill:var(--c1);fill-opacity:.18}
+svg .wo{fill:none;stroke:var(--c1);stroke-width:4;stroke-linejoin:round}
+svg .ring{fill:none;stroke:var(--c1);stroke-width:5}
+svg .kork{fill:var(--c2)}
+svg .stein{fill:var(--mut)}
+svg .wk{fill:none;stroke:var(--c1);stroke-width:3.5;stroke-linecap:round}
 svg .merkbox{fill:rgba(18,161,80,.08);stroke:var(--c3);stroke-width:3}
 </style>
 </head>
@@ -242,9 +253,47 @@ function sendFig() {
   if (l) s += tt(575, 445, '<tspan class="kb">Luft</tspan>', 'tx', 34);
   if (o) s += tt(1045, 445, 'Schallempfänger', 'tx', 34);
   if (vis('s')) s += satz(530, [['Die '], ['Luft', 'kb'], [' leitet den Schall zum Ohr.']]);
+  // Knopf unten rechts: öffnet den Vergleich mit dem Wasser
+  s += `<rect class="wk" x="1112" y="482" width="72" height="62" rx="14"/>` +
+    [503, 523].map(y => `<path class="wk" d="M1124,${y}q8,-8 16,0t16,0t16,0"/>`).join('');
+  if (vis('w1') || vis('w2')) s += wasserFig();
   return s;
 }
-const sendHit = p => p.y > 500 ? 's' : p.x < 228 ? 'q' : p.x < 925 ? 'l' : 'o';
+// Vergleich mit dem Wasser, als Fenster über der Folie. Links die Welle von der Seite: Der Korken hüpft nur auf und ab,
+// die Welle läuft weiter wie der Schall durch die Luft. Rechts von oben: Vom Stein laufen die Wellen nach außen.
+function wasserFig() {
+  let s = `<rect class="ovh" x="0" y="0" width="${W}" height="560"/><rect class="ovs" x="22" y="16" width="1166" height="546" rx="26"/>` +
+    `<rect class="ovp" x="14" y="6" width="1172" height="548" rx="26"/>` + tt(W / 2, 50, 'Wie eine Welle auf dem Wasser', 'tmh', 40) +
+    `<line class="ovl" x1="600" y1="96" x2="600" y2="530"/>`;
+  if (vis('w1')) {
+    const L = 200, A = 26, Y0 = 290, T = 1.6, XK = 310, sy = x => Y0 + A * Math.sin(2 * Math.PI * x / L);
+    let ob = '';
+    for (let x = 50 - L; x <= 570 + 4; x += 5) ob += (ob ? 'L' : 'M') + f1(x) + ',' + f1(sy(x));
+    // Die Welle läuft nach rechts: Das Wasser wird in einer Schwingungsdauer um eine Wellenlänge verschoben
+    const lauf = `<animateTransform attributeName="transform" type="translate" values="0,0;${L},0" dur="${T}s" repeatCount="indefinite"/>`;
+    s += `<clipPath id="wc1"><rect x="50" y="150" width="520" height="270" rx="18"/></clipPath>` +
+      `<g clip-path="url(#wc1)"><g>${lauf}<path class="wasser" d="${ob}L574,430L${50 - L},430Z"/><path class="wo" d="${ob}"/></g></g>`;
+    // Der Korken folgt der Wasseroberfläche an seinem Platz
+    const n = 24, hub = Array.from({ length: n + 1 }, (_, i) => '0,' + f1(sy(XK - L * i / n) - Y0)).join(';');
+    s += `<g><circle class="kork" cx="${XK}" cy="${Y0 - 8}" r="17"/><animateTransform attributeName="transform" type="translate" values="${hub}" dur="${T}s" repeatCount="indefinite"/></g>`;
+    s += `<path class="pf" d="M${XK + 52},${Y0 - 40}V${Y0 + 40}"/><path class="pfs" d="M${XK + 52},${Y0 - 54}l-10,16h20Z M${XK + 52},${Y0 + 54}l-10,-16h20Z"/>`;
+    s += `<path class="tl" style="stroke-width:4" d="M110,206H500"/><path class="strich" d="M516,206l-20,-11v22Z"/>`;
+    s += satz(462, [['Der Korken hüpft '], ['auf und ab', 'ko'], ['.']], 30, 310) + satz(508, [['Die '], ['Welle', 'kb'], [' läuft weiter.']], 30, 310);
+  }
+  if (vis('w2')) {
+    const cx = 890, cy = 262, T = 2.4;
+    s += `<clipPath id="wc2"><rect x="650" y="112" width="480" height="300" rx="30"/></clipPath><rect class="wasser" x="650" y="112" width="480" height="300" rx="30"/>` +
+      `<g clip-path="url(#wc2)">` + [0, 1, 2, 3].map(i => `<circle class="ring" cx="${cx}" cy="${cy}" r="8">` +
+        `<animate attributeName="r" values="8;260" dur="${T}s" begin="${-i * T / 4}s" repeatCount="indefinite"/>` +
+        `<animate attributeName="opacity" values="1;0" dur="${T}s" begin="${-i * T / 4}s" repeatCount="indefinite"/></circle>`).join('') + '</g>' +
+      `<path class="stein" d="M${cx - 13},${cy + 3}l6,-11l12,-3l9,7l-2,11l-12,5Z"/>`;
+    s += satz(462, 'Ein Stein fällt ins Wasser.', 30, 890) + satz(508, [['Die '], ['Wellen', 'kb'], [' laufen nach außen.']], 30, 890);
+  }
+  return s;
+}
+// Ist das Wasser offen, gehört jeder Tipp dorthin: links die Welle von der Seite, rechts der Stein.
+const sendHit = p => (vis('w1') || vis('w2')) ? (p.x < 600 ? 'w1' : 'w2') : p.x > 1100 && p.y > 470 ? 'w1' :
+  p.y > 500 ? 's' : p.x < 228 ? 'q' : p.x < 925 ? 'l' : 'o';
 
 // ---------- Folien 5 bis 7: zwei Fälle nebeneinander ----------
 // Unter jedem Bild zwei Zeilen: wie es schwingt und wie der Ton klingt. Links die Teile a und la, rechts b und lb.
@@ -331,7 +380,7 @@ const STEPS = [
   { t: 'Wie entsteht Schall?', vb: [W, 560], parts: ['mm', 's1', 's2'], hit: p => p.y > 497 ? 's2' : p.y > 445 ? 's1' : 'mm', fig: summenFig },
   { t: 'Das Lineal an der Tischkante', vb: [W, 560], parts: ['los', 's1', 's2'], hit: p => p.y > 497 ? 's2' : p.y > 445 ? 's1' : 'los', fig: linealFig },
   { t: 'Was schwingt hier?', vb: [W, 600], parts: ['g', 'tr', 'ls', 's1', 's2'], hit: quellenHit, fig: quellenFig },
-  { t: 'Von der Schallquelle zum Ohr', vb: [W, 560], parts: ['q', 'l', 'o', 's'], hit: sendHit, fig: sendFig },
+  { t: 'Von der Schallquelle zum Ohr', vb: [W, 560], parts: ['q', 'l', 'o', 's', 'w1', 'w2'], hit: sendHit, fig: sendFig },
   { t: 'Laut und leise', vb: [W, 580], parts: ['a', 'la', 'b', 'lb', 's'], hit: zweiHit(424, 505), fig: lautFig },
   { t: 'Hoch und tief', vb: [W, 615], parts: ['a', 'la', 'b', 'lb', 's1', 's2'], hit: zweiHit(424, 495, 557), fig: hochFig },
   { t: 'Das Gummiband', vb: [W, 484], parts: ['a', 'la', 'b', 'lb', 's'], hit: zweiHit(330, 402), fig: gummiFig },
