@@ -62,9 +62,11 @@ svg .kasten{fill:var(--bg);stroke:var(--fg);stroke-width:4.5;stroke-linejoin:rou
 svg .mem{fill:var(--bg);stroke:var(--fg);stroke-width:4}
 svg .mem.an{fill:var(--c2);fill-opacity:.4;stroke:var(--c2)}
 /* Wasser-Overlay: Wasser blau wie die Luft, der Korken orange wie alles, was schwingt */
-svg .ovh{fill:var(--bg);fill-opacity:.8}
+svg .ovh{fill:#000;fill-opacity:.42}
 svg .ovp{fill:var(--bg);stroke:var(--line);stroke-width:3}
-svg .ovs{fill:var(--fg);fill-opacity:.08}
+svg .ovs{fill:#000;fill-opacity:.25}
+svg .ovx{fill:var(--btn);stroke:var(--line);stroke-width:3}
+svg .ovxl{stroke:var(--fg);stroke-width:4.5;stroke-linecap:round}
 svg .ovl{stroke:var(--line);stroke-width:3}
 svg .wasser{fill:var(--c1);fill-opacity:.18}
 svg .wo{fill:none;stroke:var(--c1);stroke-width:4;stroke-linejoin:round}
@@ -261,9 +263,13 @@ function sendFig() {
 }
 // Vergleich mit dem Wasser, als Fenster über der Folie. Links die Welle von der Seite: Der Korken hüpft nur auf und ab,
 // die Welle läuft weiter wie der Schall durch die Luft. Rechts von oben: Vom Stein laufen die Wellen nach außen.
+// Das Fenster ist um OVS verkleinert, damit die Folie ringsum abgedunkelt sichtbar bleibt. Das X oben rechts schließt es.
+const OVS = 0.86, ovIn = p => ({ x: 600 + (p.x - 600) / OVS, y: 280 + (p.y - 280) / OVS });
 function wasserFig() {
-  let s = `<rect class="ovh" x="0" y="0" width="${W}" height="560"/><rect class="ovs" x="22" y="16" width="1166" height="546" rx="26"/>` +
+  let s = `<rect class="ovh" x="0" y="0" width="${W}" height="560"/><g transform="translate(${600 * (1 - OVS)},${280 * (1 - OVS)}) scale(${OVS})">` +
+    `<rect class="ovs" x="24" y="18" width="1172" height="548" rx="26"/>` +
     `<rect class="ovp" x="14" y="6" width="1172" height="548" rx="26"/>` + tt(W / 2, 50, 'Wie eine Welle auf dem Wasser', 'tmh', 40) +
+    `<circle class="ovx" cx="1136" cy="52" r="28"/><path class="ovxl" d="M1124,40l24,24M1148,40l-24,24"/>` +
     `<line class="ovl" x1="600" y1="96" x2="600" y2="530"/>`;
   if (vis('w1')) {
     const L = 200, A = 26, Y0 = 290, T = 1.6, XK = 310, sy = x => Y0 + A * Math.sin(2 * Math.PI * x / L);
@@ -289,11 +295,18 @@ function wasserFig() {
       `<path class="stein" d="M${cx - 13},${cy + 3}l6,-11l12,-3l9,7l-2,11l-12,5Z"/>`;
     s += satz(462, 'Ein Stein fällt ins Wasser.', 30, 890) + satz(508, [['Die '], ['Wellen', 'kb'], [' laufen nach außen.']], 30, 890);
   }
-  return s;
+  return s + '</g>';
 }
-// Ist das Wasser offen, gehört jeder Tipp dorthin: links die Welle von der Seite, rechts der Stein.
-const sendHit = p => (vis('w1') || vis('w2')) ? (p.x < 600 ? 'w1' : 'w2') : p.x > 1100 && p.y > 470 ? 'w1' :
-  p.y > 500 ? 's' : p.x < 228 ? 'q' : p.x < 925 ? 'l' : 'o';
+// Ist das Fenster offen, gehört jeder Tipp dorthin: links die Welle von der Seite, rechts der Stein.
+// Das X oder ein Tipp neben das Fenster schließt es (zu).
+function sendHit(p) {
+  if (vis('w1') || vis('w2')) {
+    const q = ovIn(p);
+    if (q.x < 14 || q.x > 1186 || q.y < 6 || q.y > 554 || Math.hypot(q.x - 1136, q.y - 52) < 40) return 'zu';
+    return q.x < 600 ? 'w1' : 'w2';
+  }
+  return p.x > 1100 && p.y > 470 ? 'w1' : p.y > 500 ? 's' : p.x < 228 ? 'q' : p.x < 925 ? 'l' : 'o';
+}
 
 // ---------- Folien 5 bis 7: zwei Fälle nebeneinander ----------
 // Unter jedem Bild zwei Zeilen: wie es schwingt und wie der Ton klingt. Links die Teile a und la, rechts b und lb.
@@ -437,6 +450,7 @@ function svgPt(e) {
 document.addEventListener('pointerdown', e => {
   if (!e.target.closest || !e.target.closest('#fig')) return;
   const k = STEPS[step].hit(svgPt(e));
+  if (k === 'zu') { opened.delete('w1'); opened.delete('w2'); render(); return; }
   if (k) { if (opened.has(k)) opened.delete(k); else opened.add(k); render(); }
 });
 render();
